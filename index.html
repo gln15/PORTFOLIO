@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Glen Alvianto · my little corner of the internet</title>
+  <meta name="description" content="Builder. Storyteller. Maker of things. Software engineer, creative developer, designer, and curious thinker.">
+  
+  <!-- Favicon placeholder with SVG -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌐</text></svg>">
+  
+  <!-- Google Fonts Preconnect -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+
+  <!-- =========================================================================
+       TOP QUICK NAV (Skip Intro)
+       ========================================================================= -->
+  <div class="top-nav">
+    <a href="#iam" class="skip-intro-btn">
+      <span>Skip intro</span>
+      <span>↓</span>
+    </a>
+  </div>
+
+  <!-- =========================================================================
+       HERO SCROLL-DRIVEN INTRO (NANA AMOAKO REFERENCE MATCH)
+       Pinned sequence: Ambient Words -> Silhouette Morph -> Photo Portrait Reveal
+       ========================================================================= -->
+  <div class="hero-scroll-track" id="heroTrack">
+    <div class="hero-sticky-stage" id="heroStickyStage">
+      
+      <!-- Background Ambient Word Cloud Marquee -->
+      <div id="heroWordcloud" class="hero-wordcloud-bg" aria-hidden="true"></div>
+
+      <!-- Hero Main Layout -->
+      <div class="hero-stage-layout">
+        <!-- Left: Big Editorial Typography (Pinned) -->
+        <div class="hero-content">
+          <h1 class="hero-title" id="heroName">
+            <span>GLEN</span>
+            <span>ALVIANTO</span>
+          </h1>
+          <p class="hero-subtitle" id="heroSubtitle">
+            Welcome to my little corner of the internet.
+          </p>
+          <div class="hero-traits-badges">
+            <span class="trait-category-pill academic">
+              <span class="dot green"></span> 15 Academic & Technical
+            </span>
+            <span class="trait-category-pill personal">
+              <span class="dot blue"></span> 15 Personal & Character
+            </span>
+          </div>
+        </div>
+
+        <!-- Right: Cinematic Silhouette & Photo Stage (No card frame!) -->
+        <div class="hero-subject-container" id="heroSubjectContainer">
+          <!-- Real Photo Cross-Fade Layer -->
+          <div class="hero-photo-layer" id="heroPhotoLayer">
+            <img src="assets/images/user-portrait.jpg" alt="Glen Alvianto" class="hero-photo-img" id="heroPhotoImg">
+            <div class="hero-photo-vignette"></div>
+          </div>
+
+          <!-- Typographic Silhouette Canvas -->
+          <canvas id="silhouetteCanvas" class="hero-silhouette-canvas"></canvas>
+
+          <div class="hero-scroll-prompt" id="heroScrollPrompt">
+            <span class="prompt-text">✦ Scroll down to form silhouette</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sticky Stage Footer -->
+      <div class="hero-footer">
+        <a href="#iam" class="scroll-indicator" id="heroScrollIndicator">
+          <span class="scroll-dot"></span>
+          <span class="mono-tag">SCROLL TO MEET ME</span>
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       "I AM A..." SECTION & CATEGORIZED INTERACTIVE ROLES
+       ========================================================================= -->
+  <section class="iam-section" id="iam">
+    <div class="container">
+      <div class="iam-layout">
+        <div class="iam-header">
+          <h2>I AM A</h2>
+        </div>
+        <div class="iam-roles-wrapper">
+          <!-- Category Tabs -->
+          <div class="iam-category-tabs" id="iamTabs">
+            <button class="iam-tab-btn active" data-category="all">All (30)</button>
+            <button class="iam-tab-btn" data-category="academic">
+              <span class="dot green"></span> Academic & Technical (15)
+            </button>
+            <button class="iam-tab-btn" data-category="personal">
+              <span class="dot blue"></span> Personal & Character (15)
+            </button>
+          </div>
+
+          <!-- Dynamic Role Badges -->
+          <div id="rolesCloud" class="roles-cloud">
+            <!-- Populated via scripts/app.js & scripts/config.js -->
+          </div>
+          <button id="toggleRolesBtn" class="toggle-roles-btn">
+            Tap to see all ↓
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       CURRENTLY SECTION
+       ========================================================================= -->
+  <section class="currently-section" id="currently">
+    <div class="container">
+      <div class="currently-header">
+        <span class="mono-tag">CURRENTLY</span>
+        <span id="currentlyDate" class="mono-tag">UPDATED 2026-10-28</span>
+      </div>
+
+      <div class="currently-card" id="currentlyGrid">
+        <!-- 3 Columns dynamically rendered from config.js -->
+        <div class="currently-col">
+          <div class="currently-col-tag">BUILDING</div>
+          <div class="currently-col-content">
+            <a href="#" target="_blank">
+              <span>Interactive Portfolios & Web Experiments</span>
+              <span class="arrow-icon">↗</span>
+            </a>
+          </div>
+        </div>
+        <div class="currently-col">
+          <div class="currently-col-tag">CREATING</div>
+          <div class="currently-col-content">
+            <a href="#" target="_blank">
+              <span>Minimalist Design Systems & Motion</span>
+              <span class="arrow-icon">↗</span>
+            </a>
+          </div>
+        </div>
+        <div class="currently-col">
+          <div class="currently-col-tag">LEARNING</div>
+          <div class="currently-col-content">
+            <a href="#" target="_blank">
+              <span>Algorithmic Optimization & Performance</span>
+              <span class="arrow-icon">↗</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       THE MONTHLY UPDATE CARD
+       ========================================================================= -->
+  <section class="monthly-section" id="monthly">
+    <div class="container">
+      <div class="monthly-card">
+        <div class="monthly-card-header">
+          <div class="monthly-card-title-group">
+            <span id="monthlyBadge" class="monthly-badge">The monthly update · October 2026</span>
+            <h3 id="monthlyTitle" class="monthly-headline">Finally honing my talent</h3>
+          </div>
+          <button id="monthlyReadBtn" class="pill-btn-dark">
+            <span>Read it</span>
+            <span>→</span>
+          </button>
+        </div>
+
+        <div class="monthly-card-body">
+          <div class="monthly-media">
+            <img id="monthlyImage" src="assets/images/monthly-update.jpg" alt="The monthly update feature photo">
+          </div>
+          <div class="monthly-text-col">
+            <p id="monthlyExcerpt" class="monthly-excerpt">
+              October was the month I stopped thinking about the camera and started carrying it. A short memo of what happened and where we are heading next.
+            </p>
+            <a href="#rooms" class="pill-btn-light">
+              <span>All essays & letters</span>
+              <span>→</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       EXPLORE ANOTHER SIDE OF ME (THE 3 ROOMS)
+       ========================================================================= -->
+  <section class="rooms-section" id="rooms">
+    <div class="container">
+      <div class="rooms-header">
+        <h2 class="rooms-title">Explore another side of me.</h2>
+        <span class="rooms-subtitle">Three rooms. Pick one.</span>
+      </div>
+
+      <div class="rooms-grid" id="roomsGrid">
+        <!-- Rendered dynamically by app.js (01 Engineer, 02 Hire me, 03 Creative) -->
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       FOOTER & NEWSLETTER
+       ========================================================================= -->
+  <footer class="site-footer" id="footer">
+    <div class="container">
+      <div class="footer-top-grid">
+        <div class="footer-branding">
+          <span class="footer-motto-tag">MY LITTLE CORNER OF THE INTERNET</span>
+          <h2 class="footer-motto-title">Mastermind. Doer.</h2>
+          <p class="footer-newsletter-text">
+            Subscribe to get my monthly update: what I'm learning, what I'm doing and what I'm thinking.
+          </p>
+          <form class="newsletter-form" id="newsletterForm">
+            <input type="email" id="newsletterEmail" class="newsletter-input" placeholder="you@email.com" required>
+            <button type="submit" class="pill-btn-dark">Subscribe</button>
+          </form>
+        </div>
+
+        <!-- Col 1: Rooms -->
+        <div class="footer-col">
+          <h4 class="footer-col-title">ROOMS</h4>
+          <ul class="footer-links-list">
+            <li><a href="#rooms">Engineer</a></li>
+            <li><a href="#rooms">Creative</a></li>
+            <li><a href="#contact" data-action="hire-me">Hire me</a></li>
+            <li><a href="#rooms">Everything</a></li>
+          </ul>
+        </div>
+
+        <!-- Col 2: Read -->
+        <div class="footer-col">
+          <h4 class="footer-col-title">READ</h4>
+          <ul class="footer-links-list">
+            <li><a href="#monthly">Essays & letters</a></li>
+            <li><a href="#contact" data-action="hire-me">Commission me</a></li>
+          </ul>
+        </div>
+
+        <!-- Col 3: Elsewhere -->
+        <div class="footer-col">
+          <h4 class="footer-col-title">ELSEWHERE</h4>
+          <ul class="footer-links-list">
+            <li><a href="https://github.com" target="_blank" rel="noopener">GitHub ↗</a></li>
+            <li><a href="https://linkedin.com" target="_blank" rel="noopener">LinkedIn ↗</a></li>
+            <li><a href="https://x.com" target="_blank" rel="noopener">X ↗</a></li>
+            <li><a href="https://instagram.com" target="_blank" rel="noopener">Instagram ↗</a></li>
+            <li><a href="mailto:glenalvianto@example.com">Email ↗</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom-row">
+        <span>© 2026 GLEN ALVIANTO · BANDUNG, INDONESIA</span>
+        <a href="#hero">BACK TO TOP ↑</a>
+      </div>
+
+      <div class="footer-watermark">
+        <h2>EXPLORE ANOTHER SIDE OF ME</h2>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       FLOATING LEFT UTILITY BAR
+       ========================================================================= -->
+  <aside class="floating-side-toolbar" aria-label="Quick Actions">
+    <!-- Menu Drawer Trigger -->
+    <button class="side-tool-btn" id="sideMenuBtn" title="Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+        <line x1="9" y1="3" x2="9" y2="21"></line>
+      </svg>
+      <span class="side-tool-tooltip">Directory</span>
+    </button>
+
+    <!-- Rooms Jump -->
+    <a href="#rooms" class="side-tool-btn" title="Work & Rooms">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="3" width="7" height="7"></rect>
+        <rect x="14" y="3" width="7" height="7"></rect>
+        <rect x="14" y="14" width="7" height="7"></rect>
+        <rect x="3" y="14" width="7" height="7"></rect>
+      </svg>
+      <span class="side-tool-tooltip">Rooms</span>
+    </a>
+
+    <!-- Monthly Update Jump -->
+    <a href="#monthly" class="side-tool-btn" title="Writing">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+        <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+        <path d="M2 2l7.586 7.586"></path>
+        <circle cx="11" cy="11" r="2"></circle>
+      </svg>
+      <span class="side-tool-tooltip">Writing</span>
+    </a>
+
+    <!-- Hire Me Quick Action -->
+    <button class="side-tool-btn" data-action="hire-me" title="Commission Me">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+      </svg>
+      <span class="side-tool-tooltip">Commission</span>
+    </button>
+
+    <!-- Theme Switcher -->
+    <button class="side-tool-btn" id="themeToggleBtn" title="Toggle Theme">
+      <span id="themeIcon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </span>
+      <span class="side-tool-tooltip">Theme</span>
+    </button>
+
+    <!-- Ambient Sound Chime -->
+    <button class="side-tool-btn" id="audioToggleBtn" title="Ambient Sound">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M9 18V5l12-2v13"></path>
+        <circle cx="6" cy="18" r="3"></circle>
+        <circle cx="18" cy="16" r="3"></circle>
+      </svg>
+      <span class="side-tool-tooltip">Ambient Audio</span>
+    </button>
+  </aside>
+
+  <!-- =========================================================================
+       FLOATING BOTTOM DOCK
+       ========================================================================= -->
+  <nav class="floating-bottom-dock" aria-label="Main Dock">
+    <a href="#hero" class="dock-brand">
+      <svg class="dock-brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="2" y1="12" x2="22" y2="12"></line>
+        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+      </svg>
+      <span>GLEN ALVIANTO</span>
+    </a>
+
+    <div class="dock-divider"></div>
+
+    <div class="dock-nav-items">
+      <a href="#rooms" class="dock-link" onclick="openRoomById('engineer')">
+        <span class="status-dot green"></span>
+        <span>Engineer</span>
+      </a>
+      <a href="#rooms" class="dock-link" onclick="openRoomById('creative')">
+        <span class="status-dot blue"></span>
+        <span>Creative</span>
+      </a>
+    </div>
+
+    <div class="dock-actions">
+      <button class="dock-hire-btn" data-action="hire-me">
+        <span class="dock-hire-dot"></span>
+        <span>Hire me</span>
+      </button>
+      <div class="dock-action-divider"></div>
+      <a href="assets/cv-sample.pdf" download class="dock-cv-btn" title="Download CV">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        <span>CV</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- =========================================================================
+       SIDE NAVIGATION DRAWER
+       ========================================================================= -->
+  <div id="drawerBackdrop" class="modal-backdrop"></div>
+  <aside id="sideDrawer" class="side-drawer" aria-label="Site Navigation">
+    <div>
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <span class="mono-tag">EXPLORE DIRECTORY</span>
+        <button id="closeDrawerBtn" class="modal-close-btn" style="position: static;">&times;</button>
+      </div>
+      <ul class="drawer-links">
+        <li><a href="#hero">Home</a></li>
+        <li><a href="#iam">Identity</a></li>
+        <li><a href="#currently">Currently</a></li>
+        <li><a href="#monthly">Monthly Update</a></li>
+        <li><a href="#rooms">The Rooms</a></li>
+        <li><a href="#contact" data-action="hire-me">Hire Me</a></li>
+      </ul>
+    </div>
+    <div class="mono-tag" style="opacity: 0.6;">
+      Glen Alvianto · 2026
+    </div>
+  </aside>
+
+  <!-- =========================================================================
+       MODAL CONTAINERS (Room Detail & Contact Modal)
+       ========================================================================= -->
+  <!-- Room & Article Detail Modal -->
+  <div id="roomModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-container">
+      <!-- Populated dynamically via app.js -->
+    </div>
+  </div>
+
+  <!-- Hire Me / Contact Form Modal -->
+  <div id="contactModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-container">
+      <button class="modal-close-btn" onclick="closeAllModals()">&times;</button>
+      <div class="modal-header-meta mono-tag">AVAILABLE FOR COLLABORATION</div>
+      <h2 class="modal-title">Let's create something remarkable.</h2>
+      <p class="modal-body" style="margin-bottom: 1.5rem;">
+        Have a project in mind, an engineering problem to solve, or looking to commission creative direction? Send a note below or email directly at <a href="mailto:glenalvianto@example.com" style="text-decoration: underline; font-weight: 600;">glenalvianto@example.com</a>.
+      </p>
+
+      <form id="contactForm" class="contact-form">
+        <input type="hidden" id="contactTopic" value="">
+        <div class="form-group">
+          <label for="contactName">Your Name</label>
+          <input type="text" id="contactName" class="form-input" placeholder="e.g. Alex Morgan" required>
+        </div>
+        <div class="form-group">
+          <label for="contactEmail">Email Address</label>
+          <input type="email" id="contactEmail" class="form-input" placeholder="alex@example.com" required>
+        </div>
+        <div class="form-group">
+          <label for="contactMessage">Project Details / Message</label>
+          <textarea id="contactMessage" class="form-textarea" placeholder="Tell me about your idea, timeline, or scope..." required></textarea>
+        </div>
+        <button type="submit" class="pill-btn-dark" style="align-self: flex-start; margin-top: 0.5rem;">
+          <span>Send Message</span>
+          <span>→</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="scripts/config.js"></script>
+  <script src="scripts/silhouette.js"></script>
+  <script src="scripts/app.js"></script>
+  <script>
+    // Helper to open specific room from dock
+    function openRoomById(roomId) {
+      if (!window.PORTFOLIO_CONFIG) return;
+      const room = window.PORTFOLIO_CONFIG.rooms.find(r => r.id === roomId);
+      if (room) {
+        openRoomModal(room);
+      }
+    }
+  </script>
+</body>
+</html>
