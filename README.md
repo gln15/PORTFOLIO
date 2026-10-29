@@ -1,57 +1,71 @@
-# Portofolio Pribadi - Editorial Minimalist Design
-*Terinspirasi oleh gaya desain estetis modern [Nana Amoako](https://www.nanaamoako.com/)*
+# Portofolio Pribadi — 1:1 Replikasi Nana Amoako
+*Terinspirasi langsung oleh desain estetika editorial modern [Nana Amoako](https://www.nanaamoako.com/)*
 
-Website portofolio statis berkinerja tinggi, berkelas editorial, modern, dan sepenuhnya interaktif dengan tipografi khas *ultra-bold sans*, floating frosted dock, dark/light mode, background wordcloud dinamis, dan 3 room interaktif (*Engineer, Hire Me, Creative*).
+Website portofolio statis berkinerja tinggi, berkelas editorial, modern, dan sepenuhnya interaktif dengan tipografi khas *ultra-bold sans*, floating frosted dock, dark/light mode, background wordcloud portrait morph dinamis, 5 baris horizontal infinite marquee peran, dan 3 room interaktif (*Engineer, Hire Me, Creative*).
 
 ---
 
-## 📸 Fitur Utama
+## 📸 Fitur Utama (1:1 Persamaan dengan Nana Amoako)
 
-1. **Editorial Typography & Hero Impact**:
-   - Judul raksasa bergaya editorial dengan font **Syne 800** dan **Plus Jakarta Sans**.
-   - Background animasi **Word Cloud / Role Tags** yang melayang halus secara dinamis.
-   - Tombol *Skip intro ↓* dan indikator *Scroll to meet me*.
+1. **Typographic Word-Cloud Portrait & Hero Stage (`.c-hero`)**:
+   - Judul raksasa berkelas editorial dengan tipografi khas **Syne 800** dan **Bricolage Grotesque**.
+   - Canvas full-screen dengan algoritma sampling siluet kata (*word packing*): saat pengguna melakukan scroll, kata-kata bertransformasi secara dinamis dari ukuran raksasa (7x zoom) menyusut dan terpusat membentuk siluet potret wajah.
+   - Efek crossfade mulus ke potret fotografi asli saat scroll mencapai 80%.
+   - Efek pencahayaan interaktif berbasis kursor (*mouse radial distance falloff*).
+   - Indikator animasi vertikal `SCROLL TO MEET ME` dan tombol pintas `Skip intro ↓`.
 
-2. **Section "I AM A..." & Tag Interaktif**:
-   - Menampilkan peran dan keahlian dalam bentuk *pill badges* yang interaktif.
-   - Tombol toggle *Tap to see all ↓* untuk memperluas semua tag.
+2. **Section "I AM A..." & 5 Baris Marquee Loop (`#after-hero`)**:
+   - Pinned label **"I AM A"** di sisi kiri dengan transisi background gradient fade.
+   - 5 baris marquee berjalan (*infinite loop*) horizontal dengan kecepatan dan arah yang berbeda:
+     - **Baris 1 (Builder)**: *Software engineer, Full-stack engineer, Founder, CEO, Researcher, Product builder...* (46s)
+     - **Baris 2 (Maker)**: *Photographer, Filmmaker, Video editor, Colour grader, Creative director, UI/UX designer, DJ...* (55s, reverse)
+     - **Baris 3 (Thinker)**: *Writer, Civic essayist, Technical writer, Storyteller, Strategist...* (64s)
+     - **Baris 4 (Leader)**: *Entrepreneur, Business owner, Marketer, Team lead, Award winner...* (73s, reverse)
+     - **Baris 5 (Human)**: *Bandung native, Tech graduate, Chef, Faith-driven, Lifelong learner...* (82s)
+   - Setiap pil peran (`.c-iam`) dapat diklik untuk membuka **Modal Peek Dialog** (`.c-peek-root`) yang menampilkan portofolio dan proyek terkait peran tersebut.
+   - Tombol teks mono `Tap to see more` di kanan bawah.
 
 3. **Section "CURRENTLY" (Aktivitas Terkini)**:
-   - Kartu 3 kolom minimalis (*Building, Creating, Learning*) dengan ikon panah diagonal `↗`.
-   - Dilengkapi tanggal pembaruan otomatis (*Updated timestamp*).
+   - Kartu 3 kolom minimalis (*Building, Shooting / Creating, Learning*) dengan tautan panah diagonal `↗`.
+   - Dilengkapi tanggal pembaruan otomatis (*updated 2026-10-28*).
 
-4. **Section "THE MONTHLY UPDATE"**:
-   - Kartu artikel/catatan bulanan dengan foto beresolusi tinggi, sinopsis singkat, dan modal *reader* interaktif untuk membaca tulisan lengkap.
+4. **Section "THE MONTHLY UPDATE" (Spotlight)**:
+   - Spotlight card berkelas editorial dengan tombol `Read it →`.
+   - Grid 2 kolom dengan foto ruangan beresolusi tinggi, sinopsis singkat, dan tombol `All essays & letters →`.
+   - Klik kartu langsung membuka modal pembaca esai interaktif.
 
-5. **Section "EXPLORE ANOTHER SIDE OF ME" (The 3 Rooms)**:
-   - 3 kartu vertikal sinematik:
-     - `01 ENGINEER`: Portofolio software engineering, arsitektur sistem, dan proyek teknis.
-     - `02 HIRE ME`: Penawaran kolaborasi, jasa konsultasi, dan master CV.
-     - `03 CREATIVE`: Karya visual, fotografi, dan arahan kreatif.
-   - Saat kartu diklik, modal interaktif akan terbuka menampilkan detail proyek dan layanan secara komprehensif!
+5. **Section "EXPLORE ANOTHER SIDE OF ME" (3 Interactive Doors)**:
+   - 3 kartu vertikal interaktif dengan efek *accordion flex-grow*:
+     - `01 ENGINEER`: Me behind the laptop (Glow hijau `rgba(34, 197, 94, .5)`).
+     - `02 HIRE ME`: Ventures & master CV (Glow kuning `rgba(250, 204, 21, .5)`).
+     - `03 CREATIVE`: Photography, film & design (Glow biru `rgba(47, 111, 237, .55)`).
+   - Saat kartu di-hover, kartu membesar (`flex-grow: 2.15`), gambar bertransisi dari grayscale ke warna penuh, dan sinopsis serta tombol CTA slide terbuka mulus.
+   - Klik kartu untuk membuka modal komprehensif tiap kamar.
 
-6. **Floating Bottom Dock & Left Toolbar**:
-   - **Dock Bawah**: Desain *frosted glass* dengan logo, status ketersediaan kerja (*green glowing dot*), tautan kamar, tombol *Hire me*, dan tombol unduh *CV*.
-   - **Toolbar Kiri**: Tombol navigasi cepat (*directory drawer*), tombol jump ke Rooms & Writing, pengubah tema (**Dark Mode / Light Mode**), dan pemutar suara relaksasi (*Ambient Sound Chime* berbasis Web Audio API).
+6. **Floating Bottom Dock (`.c-dock`) & Explore Expand**:
+   - Dock melayang di tengah bawah (*frosted glass*) dengan logo, nama, pembatas, tautan kamar (*Engineer, Creative*), dan split pill *Hire me* (dengan green pulsing dot) + tombol download *CV*.
+   - Saat pengguna scroll mendekati bagian *Explore another side of me*, dock membesar secara anggun (`[data-big="true"]`) dan label teks mengambang **EXPLORE ANOTHER SIDE OF ME** muncul di atasnya.
+   - Otomatis menyembunyikan diri saat scroll cepat ke bawah dan muncul kembali saat berhenti atau scroll ke atas.
 
-7. **Modal Interaktif & Formulir Kontak**:
-   - Modal detail tiap Room.
-   - Modal kontak *"Hire Me"* untuk pesan langsung / kolaborasi.
-   - Modal pembaca artikel bulanan.
-   - Notifikasi Toast instan saat berlangganan newsletter atau mengubah tema.
+7. **Floating Left Quick Access (`.c-qa`) & Ambient Sound**:
+   - Toolbar vertikal di sisi kiri dengan tombol buka/tutup (*layout icon*).
+   - Tautan cepat dengan tooltip mengambang:
+     - *Everything I've made* (Katalog semua proyek).
+     - *Essays & letters* (Bacaan & tulisan bulanan).
+     - *Commission me* (Formulir kolaborasi / hire me).
+   - Pengubah tema instan (**Dark Mode / Light Mode**) dengan penyimpanan preferensi di `localStorage`.
+   - Pemutar audio ambient berbasis **Web Audio API** yang mensintesiskan *harmonic chord swell* dan animasi equalizer equalizer bar saat aktif.
+
+8. **Modal Peek Dialog (`.c-peek-root`)**:
+   - Modal berarsitektur *spring physics animation* yang responsif untuk meninjau detail peran, proyek, esai bulanan, dan form kontak.
 
 ---
 
 ## 🚀 Cara Menjalankan Portofolio
 
-Karena proyek ini menggunakan arsitektur web statis murni (HTML5, Vanilla CSS3, dan Modern JavaScript), Anda dapat langsung menjalankannya tanpa perlu menginstal dependensi apa pun:
+Proyek ini dibangun menggunakan arsitektur web murni berkinerja tinggi (HTML5, Vanilla CSS3, dan Modern JavaScript):
 
-### Cara 1: Langsung Buka di Browser
-Cukup klik ganda file `index.html` di File Explorer, atau seret file `index.html` ke Google Chrome / Edge / browser pilihan Anda.
-
-### Cara 2: Menjalankan Server Lokal (Disarankan)
-Jika Anda menggunakan terminal (PowerShell atau Command Prompt) di dalam folder proyek ini:
-
+### Menjalankan Server Lokal:
 ```bash
 # Menggunakan Python
 python -m http.server 3000
@@ -63,103 +77,13 @@ Kemudian buka browser Anda di `http://localhost:3000`.
 
 ---
 
-## 🛠️ Panduan Kustomisasi (Mengubah Data Menjadi Milik Anda)
+## 🛠️ Panduan Kustomisasi
 
-Semua data portofolio sudah dipusatkan di file **[`scripts/config.js`](file:///c:/Users/Glen/OneDrive/Dokumen/KULIAH/portfolio/scripts/config.js)** agar Anda dapat mengubahnya dengan sangat mudah tanpa merusak tampilan CSS atau HTML.
-
-### 1. Mengubah Nama, Bio, dan Lokasi
-Buka file `scripts/config.js` lalu ubah bagian `profile`:
-```javascript
-profile: {
-  fullName: "Nama Lengkap Anda",
-  shortName: "NAMA",
-  tagline: "Welcome to my little corner of the internet.",
-  motto: "Mastermind. Doer.",
-  bioDescription: "Deskripsi singkat tentang siapa Anda...",
-  location: "Bandung, Indonesia",
-  cvUrl: "assets/cv-sample.pdf",
-  currentYear: 2026,
-}
-```
-
-### 2. Mengubah Daftar Tag / Keahlian
-Ubah array `roles` di `scripts/config.js`. Tag-tag ini akan otomatis tampil di animasi background hero dan di bagian *“I AM A...”*:
-```javascript
-roles: [
-  "Software engineer",
-  "Full-stack engineer",
-  "UI/UX designer",
-  "Product builder",
-  "Photographer",
-  // Tambahkan keahlian Anda di sini...
-]
-```
-
-### 3. Mengubah Aktivitas Terkini (*Currently*)
-Ubah bagian `currently` di `scripts/config.js`:
-```javascript
-currently: {
-  lastUpdated: "2026-10-28",
-  items: [
-    { category: "BUILDING", title: "Nama Proyek yang Sedang Dibuat", link: "https://github.com/..." },
-    { category: "CREATING", title: "Karya / Aktivitas Kreatif", link: "https://..." },
-    { category: "LEARNING", title: "Topik yang Sedang Dipelajari", link: "https://..." }
-  ]
-}
-```
-
-### 4. Mengubah Tulisan Bulanan (*The Monthly Update*)
-Ubah bagian `monthlyUpdate` di `scripts/config.js` untuk mengganti judul, kutipan singkat (*excerpt*), dan cerita lengkapnya (*fullStory*).
-
-### 5. Mengubah Konten 3 Kamar (*The 3 Rooms*)
-Ubah objek `rooms` di `scripts/config.js` untuk mengatur teks dan daftar proyek (*highlights*) pada room **01 Engineer**, **02 Hire Me**, dan **03 Creative**.
-
-### 6. Mengganti Siluet Foto & Foto Pribadi Anda
-Website ini memiliki fitur **Typographic Silhouette Matrix** yang membentuk siluet wajah/tubuh Anda dari 30 kata sifat yang Anda tentukan:
-- **`assets/images/user-silhouette.jpg`**: Gambar siluet kontras tinggi (siluet hitam dengan latar terang). Gambar ini digunakan oleh canvas sebagai *masking template* untuk membentuk kata-kata menjadi siluet Anda.
-- **`assets/images/user-portrait.jpg`**: Foto asli potret Anda. Foto ini akan muncul dengan transisi halus (*reveal transition*) saat kursor diarahkan ke siluet atau saat tombol *"Reveal Portrait ✦"* ditekan.
-
-> **Tips:** Cukup ganti file `user-silhouette.jpg` dan `user-portrait.jpg` dengan foto Anda sendiri (pertahankan rasio aspek 3:4 untuk hasil terbaik), dan sistem canvas secara otomatis akan langsung menyesuaikan bentuk siluetnya!
-
-### 7. Mengganti Kata Sifat / Karakter
-Semua kata sifat dikelompokkan rapi di `scripts/config.js` pada bagian `traits`:
-- **Academic & Technical**:
-  `Analytical, Logical, Innovative, Inquisitive, Tech-savvy, Problem-solving, Research-oriented, Detail-oriented, Computational, Algorithmic, Critical-thinking, Data-driven, Methodical, Adaptable, Collaborative`
-- **Personal & Character**:
-  `Ambitious, Curious, Persistent, Resilient, Independent, Strategic, Creative, Introspective, Visionary, Determined, Romantic, Thoughtful, Open-minded, Growth-oriented, Passionate`
-
-Anda dapat menambah, mengurangi, atau mengganti kata-kata tersebut kapan saja di [`scripts/config.js`](file:///c:/Users/Glen/OneDrive/Dokumen/KULIAH/portfolio/scripts/config.js).
-
-### 8. Mengganti Foto Proyek & CV
-Semua gambar lain tersimpan di folder `assets/images/`:
-- `monthly-update.jpg`: Foto sampul untuk The Monthly Update.
-- `room-engineer.jpg`: Foto latar belakang untuk Room 01 (Engineer).
-- `room-hire.jpg`: Foto latar belakang untuk Room 02 (Hire Me).
-- `room-creative.jpg`: Foto latar belakang untuk Room 03 (Creative).
-- `assets/cv-sample.pdf`: File CV yang dapat diunduh.
-
----
-
-## 📁 Struktur Berkas
-
-```
-portfolio/
-├── index.html              # Struktur semantik utama & komponen UI
-├── README.md               # Dokumentasi panduan lengkap
-├── styles/
-│   └── main.css            # Sistem desain, tipografi, tema Dark/Light, responsive
-├── scripts/
-│   ├── config.js           # PUSAT KONFIGURASI DATA (Nama, Teks, Proyek, Link)
-│   └── app.js              # Logika interaktif, modal, theme switch, ambient audio
-└── assets/
-    ├── cv-sample.pdf       # File placeholder CV
-    └── images/
-        ├── monthly-update.jpg # Foto artikel bulanan
-        ├── room-engineer.jpg  # Kartu Room 01
-        ├── room-hire.jpg      # Kartu Room 02
-        └── room-creative.jpg  # Kartu Room 03
-```
-
----
-
-Dibuat dengan dedikasi pada keindahan visual, performa tinggi, dan kemudahan kustomisasi.
+Seluruh data portofolio dipusatkan di file **[`scripts/config.js`](file:///d:/PORTFOLIO/scripts/config.js)**:
+- **`profile`**: Nama lengkap, bio, domisili, email, link CV.
+- **`brandWords`**: Kata-kata identitas untuk siluet hero.
+- **`roleCategories`**: 5 kategori baris peran untuk marquee.
+- **`currently`**: Daftar aktivitas dan tautan terkini.
+- **`monthlyUpdate`**: Judul, sinopsis, dan isi cerita bulanan.
+- **`rooms`**: Detail 3 ruangan (*Engineer, Hire Me, Creative*).
+- **`catalogWorks`**: Proyek dan portofolio untuk modal dialog.

@@ -1,734 +1,423 @@
-/**
- * =========================================================================
- * CORE APPLICATION LOGIC (app.js)
- * Interactive behaviors, modals, theme toggles, audio, and data rendering
- * =========================================================================
- */
+// ============================================================================
+// PORTFOLIO GLOBAL APP CONTROLLER (Vanilla JS - Zero Dependencies)
+// ============================================================================
 
-document.addEventListener('DOMContentLoaded', () => {
-  const config = window.PORTFOLIO_CONFIG || {};
+(function () {
+  'use strict';
 
-  // Initialize Elements & Handlers
-  initTheme();
-  initHeroWordcloud(config.roles || []);
-  initSilhouetteComponent();
-  initRolePills(config);
-  initCurrentlySection(config.currently);
-  initRooms(config.rooms || []);
-  initMonthlyUpdate(config.monthlyUpdate);
-  initSideToolbar();
-  initModals();
-  initAudioPlayer();
-  initNewsletter();
-  initIntroTransition();
-  initScrollReveals();
-});
+  document.addEventListener('DOMContentLoaded', () => {
+    const siteConfig = window.siteConfig || {};
+    const corner = document.querySelector('.corner');
+    const dock = document.querySelector('.c-dock');
+    const dockExplore = document.querySelector('.c-dock-explore');
+    const dockLogo = document.querySelector('.c-dock-name img');
+    const qaTab = document.querySelector('.c-qa-tab');
+    const qaAside = document.querySelector('.c-qa');
+    const qaToggle = document.querySelector('.c-qa-toggle');
+    const qaScrim = document.querySelector('.c-qa-scrim');
 
-/* ==========================================================================
-   SILHOUETTE CONTROLLER
-   ========================================================================== */
-let silhouetteInstance = null;
-function initSilhouetteComponent() {
-  const canvas = document.getElementById('silhouetteCanvas');
-  if (!canvas || typeof window.TypographicSilhouette !== 'function') return;
+    // ==========================================================================
+    // 1. THEME SWITCHER (Dark Mode / Light Mode)
+    // ==========================================================================
+    const themeButtons = document.querySelectorAll('.c-theme, #qaThemeToggle, [data-tip*="mode" i], [aria-label*="mode" i]');
 
-  silhouetteInstance = new window.TypographicSilhouette('silhouetteCanvas', {
-    silhouetteSrc: 'assets/images/user-silhouette.jpg',
-    portraitSrc: 'assets/images/user-portrait.jpg'
-  });
-}
-
-/* ==========================================================================
-   "I AM A..." ROLES MARQUEE & CATEGORY TABS (REFERENCE SITE MATCH)
-   ========================================================================== */
-function initRolePills(config) {
-  const cloud = document.getElementById('rolesCloud');
-  const toggleBtn = document.getElementById('toggleRolesBtn');
-  const tabBtns = document.querySelectorAll('.iam-tab-btn');
-  if (!cloud) return;
-
-  const academic = (config.traits && config.traits.academicTechnical) || [];
-  const personal = (config.traits && config.traits.personalCharacter) || [];
-  let currentCategory = 'all';
-  let isExpanded = false;
-
-  function getTraitList(category) {
-    if (category === 'academic') {
-      return academic.map(w => ({ text: w, type: 'academic' }));
-    } else if (category === 'personal') {
-      return personal.map(w => ({ text: w, type: 'personal' }));
-    } else {
-      // Interleave academic and personal for visual variety
-      const maxLen = Math.max(academic.length, personal.length);
-      const list = [];
-      for (let i = 0; i < maxLen; i++) {
-        if (i < academic.length) list.push({ text: academic[i], type: 'academic' });
-        if (i < personal.length) list.push({ text: personal[i], type: 'personal' });
-      }
-      return list;
-    }
-  }
-
-  function createPillElement(item) {
-    const pill = document.createElement('div');
-    pill.className = `role-pill ${item.type}`;
-    pill.innerHTML = `
-      <span class="dot ${item.type === 'academic' ? 'green' : 'blue'}"></span>
-      <span>${item.text}</span>
-    `;
-    pill.addEventListener('click', (e) => {
-      e.stopPropagation();
-      pill.classList.toggle('active');
-    });
-    return pill;
-  }
-
-  function renderView() {
-    cloud.innerHTML = '';
-    const items = getTraitList(currentCategory);
-
-    if (isExpanded) {
-      // Full grid wrap view
-      cloud.className = 'roles-cloud expanded';
-      const gridContainer = document.createElement('div');
-      gridContainer.className = 'roles-grid-container';
-
-      items.forEach(item => {
-        gridContainer.appendChild(createPillElement(item));
-      });
-      cloud.appendChild(gridContainer);
-
-      if (toggleBtn) {
-        toggleBtn.innerHTML = `Show marquee rows ↑`;
-      }
-    } else {
-      // Continuous Marquee Rows (like Nana Amoako)
-      cloud.className = 'roles-cloud marquee-mode';
-      const rowCount = 3;
-      const rows = [];
-      for (let r = 0; r < rowCount; r++) {
-        rows.push([]);
-      }
-
-      // Distribute items across the 3 rows
-      items.forEach((item, idx) => {
-        rows[idx % rowCount].push(item);
-      });
-
-      rows.forEach((rowItems, rIdx) => {
-        if (rowItems.length === 0) return;
-        const rowEl = document.createElement('div');
-        rowEl.className = `roles-marquee-row ${rIdx % 2 === 1 ? 'reverse' : ''}`;
-        
-        // Speed variation between rows (32s, 38s, 34s)
-        const speeds = [32, 40, 35];
-        rowEl.style.animationDuration = `${speeds[rIdx % speeds.length]}s`;
-
-        // Repeat items 3 times for seamless infinite looping
-        const repeated = [...rowItems, ...rowItems, ...rowItems];
-        repeated.forEach(item => {
-          rowEl.appendChild(createPillElement(item));
-        });
-
-        cloud.appendChild(rowEl);
-      });
-
-      if (toggleBtn) {
-        toggleBtn.innerHTML = `Tap to see all (${items.length}) ↓`;
-      }
-    }
-  }
-
-  // Initial render
-  renderView();
-
-  // Category Tab Switches
-  tabBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      tabBtns.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      currentCategory = btn.getAttribute('data-category');
-      renderView();
-    });
-  });
-
-  // Toggle Marquee vs Grid
-  if (toggleBtn) {
-    toggleBtn.addEventListener('click', () => {
-      isExpanded = !isExpanded;
-      renderView();
-    });
-  }
-}
-
-/* ==========================================================================
-   SMOOTH TRANSITION & PARALLAX TO "I AM A..." (REFERENCE SITE MATCH)
-   ========================================================================== */
-function initIntroTransition() {
-  const skipBtn = document.querySelector('.skip-intro-btn');
-  const scrollBtn = document.querySelector('.scroll-indicator');
-  const iamSection = document.getElementById('iam');
-  const heroTrack = document.getElementById('heroTrack');
-  const heroContent = document.querySelector('.hero-content');
-  const heroWordcloud = document.getElementById('heroWordcloud');
-  const scrollIndicator = document.querySelector('.scroll-indicator');
-
-  // Custom smooth scroll animation with cubic-bezier easing (~850ms)
-  const smoothScrollToIam = (e) => {
-    if (e) e.preventDefault();
-    if (!iamSection) return;
-
-    const targetPos = iamSection.getBoundingClientRect().top + window.pageYOffset;
-    const startPos = window.pageYOffset;
-    const distance = targetPos - startPos;
-    const duration = 850;
-    let startTime = null;
-
-    function step(timestamp) {
-      if (!startTime) startTime = timestamp;
-      const elapsed = timestamp - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-
-      // easeInOutCubic easing
-      const ease = progress < 0.5
-        ? 4 * progress * progress * progress
-        : 1 - Math.pow(-2 * progress + 2, 3) / 2;
-
-      window.scrollTo(0, startPos + distance * ease);
-
-      if (progress < 1) {
-        requestAnimationFrame(step);
-      }
+    function getPreferredTheme() {
+      const saved = localStorage.getItem('corner-theme');
+      if (saved === 'light' || saved === 'dark') return saved;
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     }
 
-    requestAnimationFrame(step);
-  };
-
-  if (skipBtn) skipBtn.addEventListener('click', smoothScrollToIam);
-  if (scrollBtn) scrollBtn.addEventListener('click', smoothScrollToIam);
-
-  // Scroll-driven sequence: Ambient Words -> Glen's Silhouette -> Photo Reveal (Nana Amoako style)
-  let scrollTicking = false;
-  window.addEventListener('scroll', () => {
-    if (!scrollTicking) {
-      requestAnimationFrame(() => {
-        if (heroTrack) {
-          const trackRect = heroTrack.getBoundingClientRect();
-          const trackHeight = heroTrack.offsetHeight;
-          const vh = window.innerHeight;
-          const maxScroll = Math.max(1, trackHeight - vh);
-          const scrollY = -trackRect.top;
-          const progress = Math.min(1, Math.max(0, scrollY / maxScroll));
-
-          // Feed scroll progress to silhouette component
-          if (silhouetteInstance && typeof silhouetteInstance.setScrollProgress === 'function') {
-            silhouetteInstance.setScrollProgress(progress);
-          }
-
-          // Ambient word cloud background subtly fades as silhouette focuses
-          if (heroWordcloud) {
-            heroWordcloud.style.opacity = Math.max(0.12, 0.65 - progress * 0.55).toFixed(3);
-          }
-
-          // Indicator fades out as soon as scroll begins
-          if (scrollIndicator) {
-            scrollIndicator.style.opacity = Math.max(0, 1 - (progress * 6)).toFixed(3);
-            scrollIndicator.style.pointerEvents = progress > 0.08 ? 'none' : 'auto';
-          }
+    function renderThemeIcons(theme) {
+      themeButtons.forEach(btn => {
+        btn.setAttribute('data-tip', theme === 'dark' ? 'Light mode' : 'Dark mode');
+        btn.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+        const iconSvg = theme === 'dark'
+          ? `<svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" fill="currentColor" viewBox="0 0 256 256">
+              <path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66a8,8,0,0,0,11.32-11.32l-16-16a8,8,0,0,0-11.32,11.32Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM197.66,58.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM120,216v24a8,8,0,0,0,16,0V216a8,8,0,0,0-16,0ZM40,120H16a8,8,0,0,0,0,16H40a8,8,0,0,0,0-16Zm200,0H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Zm-53.66,66.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32Z"/>
+            </svg>`
+          : `<svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" fill="currentColor" viewBox="0 0 256 256">
+              <path d="M227.89,147.89A96,96,0,1,1,108.11,28.11,96.09,96.09,0,0,0,227.89,147.89Z" opacity="0.2"/>
+              <path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/>
+            </svg>`;
+        const iconContainer = btn.querySelector('.theme-icon');
+        if (iconContainer) {
+          iconContainer.innerHTML = iconSvg;
+        } else {
+          btn.innerHTML = iconSvg;
         }
-        scrollTicking = false;
+        const label = btn.querySelector('.c-theme-label');
+        if (label) {
+          label.textContent = theme === 'dark' ? 'Light mode' : 'Dark mode';
+        }
       });
-      scrollTicking = true;
     }
-  }, { passive: true });
-}
 
-/* ==========================================================================
-   SCROLL-TRIGGERED SECTION REVEALS
-   ========================================================================== */
-function initScrollReveals() {
-  const sections = document.querySelectorAll('.iam-section, .currently-section, .monthly-section, .rooms-section, .footer-section');
-  
-  sections.forEach(sec => {
-    sec.classList.add('reveal-on-scroll');
-  });
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      document.documentElement.style.colorScheme = theme;
+      if (corner) corner.setAttribute('data-theme', theme);
 
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('is-revealed');
+      const isDark = theme === 'dark';
+      const bg = isDark ? '#0e0e0e' : '#fafafa';
+      const fg = isDark ? '#f4f4f5' : '#111111';
+
+      // Only override if body doesn't have custom room theme background (like creative blue or engineer black)
+      const currentRoom = corner ? corner.getAttribute('data-room') : '';
+      if (currentRoom === 'me' || !currentRoom) {
+        document.body.style.background = bg;
+        document.body.style.color = fg;
+      }
+
+      // Update dock logo
+      if (dockLogo && dockLogo.src) {
+        dockLogo.src = dockLogo.src.replace(/nana-amoako-logo-(black|white)\.png/, isDark ? 'nana-amoako-logo-white.png' : 'nana-amoako-logo-black.png');
+      }
+
+      renderThemeIcons(theme);
+
+      if (window.silhouetteInstance && typeof window.silhouetteInstance.requestRender === 'function') {
+        window.silhouetteInstance.requestRender();
+      }
+    }
+
+    let currentTheme = getPreferredTheme();
+    applyTheme(currentTheme);
+
+    themeButtons.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        localStorage.setItem('corner-theme', currentTheme);
+        applyTheme(currentTheme);
+      });
+    });
+
+    // ==========================================================================
+    // 2. QUICK ACCESS DRAWER & SCRIM
+    // ==========================================================================
+    function setQaOpen(isOpen) {
+      if (!qaAside) return;
+      qaAside.setAttribute('data-open', isOpen ? 'true' : 'false');
+      if (qaScrim) qaScrim.style.display = isOpen ? 'block' : 'none';
+      if (qaToggle) qaToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      if (qaTab) qaTab.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    }
+
+    // Default to closed
+    setQaOpen(false);
+
+    if (qaAside) {
+      // Smooth hover expansion & auto-collapse when cursor leaves
+      qaAside.addEventListener('mouseenter', () => setQaOpen(true));
+      qaAside.addEventListener('mouseleave', () => setQaOpen(false));
+      qaAside.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => setQaOpen(false));
+      });
+    }
+
+    if (qaTab) qaTab.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); setQaOpen(true); });
+    if (qaToggle) {
+      qaToggle.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const isOpen = qaAside.getAttribute('data-open') === 'true';
+        setQaOpen(!isOpen);
+      });
+    }
+    if (qaScrim) qaScrim.addEventListener('click', () => setQaOpen(false));
+
+    // Auto-close on click outside so it never covers page content
+    document.addEventListener('click', (e) => {
+      if (qaAside && !qaAside.contains(e.target) && (!qaTab || !qaTab.contains(e.target))) {
+        setQaOpen(false);
       }
     });
-  }, {
-    threshold: 0.08,
-    rootMargin: '0px 0px -40px 0px'
-  });
 
-  sections.forEach(sec => observer.observe(sec));
-}
+    // Auto-close on scroll immediately
+    window.addEventListener('scroll', () => {
+      setQaOpen(false);
+    }, { passive: true });
 
-/* ==========================================================================
-   THEME TOGGLE (DARK / LIGHT MODE)
-   ========================================================================== */
-function initTheme() {
-  const savedTheme = localStorage.getItem('portfolio-theme') || 'light';
-  document.documentElement.setAttribute('data-theme', savedTheme);
-  updateThemeIcon(savedTheme);
+    function closeAllModals() {
+      document.querySelectorAll('.c-peek-root').forEach(m => m.style.display = 'none');
+      document.body.style.overflow = '';
+    }
 
-  const themeBtn = document.getElementById('themeToggleBtn');
-  if (themeBtn) {
-    themeBtn.addEventListener('click', () => {
-      const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
-      const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', newTheme);
-      localStorage.setItem('portfolio-theme', newTheme);
-      updateThemeIcon(newTheme);
-      showToast(`Switched to ${newTheme} mode`);
-    });
-  }
-}
-
-function updateThemeIcon(theme) {
-  const iconContainer = document.getElementById('themeIcon');
-  if (!iconContainer) return;
-
-  if (theme === 'dark') {
-    // Sun icon for switching back to light
-    iconContainer.innerHTML = `
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="5"></circle>
-        <line x1="12" y1="1" x2="12" y2="3"></line>
-        <line x1="12" y1="21" x2="12" y2="23"></line>
-        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-        <line x1="1" y1="12" x2="3" y2="12"></line>
-        <line x1="21" y1="12" x2="23" y2="12"></line>
-        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-      </svg>
-    `;
-  } else {
-    // Moon icon for switching to dark
-    iconContainer.innerHTML = `
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-      </svg>
-    `;
-  }
-}
-
-/* ==========================================================================
-   HERO WORD CLOUD (ANIMATED BACKGROUND MARQUEE)
-   ========================================================================== */
-function initHeroWordcloud(roles) {
-  const container = document.getElementById('heroWordcloud');
-  if (!container || roles.length === 0) return;
-
-  // Split roles into 4 rows with duplicate items for infinite looping
-  const rowsCount = 4;
-  container.innerHTML = '';
-
-  for (let i = 0; i < rowsCount; i++) {
-    const rowEl = document.createElement('div');
-    rowEl.className = `wordcloud-row ${i % 2 === 1 ? 'reverse' : ''}`;
-    
-    // Shuffle and pick roles
-    const shuffled = [...roles].sort(() => 0.5 - Math.random());
-    const displayList = [...shuffled, ...shuffled]; // Double for seamless loop
-
-    displayList.forEach(role => {
-      const span = document.createElement('span');
-      span.className = 'wordcloud-item';
-      span.textContent = role;
-      rowEl.appendChild(span);
-    });
-
-    container.appendChild(rowEl);
-  }
-}
-
-
-
-/* ==========================================================================
-   CURRENTLY SECTION
-   ========================================================================== */
-function initCurrentlySection(currentlyData) {
-  if (!currentlyData) return;
-
-  const dateEl = document.getElementById('currentlyDate');
-  if (dateEl && currentlyData.lastUpdated) {
-    dateEl.textContent = `UPDATED ${currentlyData.lastUpdated}`;
-  }
-
-  const gridEl = document.getElementById('currentlyGrid');
-  if (!gridEl || !currentlyData.items) return;
-
-  gridEl.innerHTML = '';
-  currentlyData.items.forEach(item => {
-    const col = document.createElement('div');
-    col.className = 'currently-col';
-    col.innerHTML = `
-      <div class="currently-col-tag">${item.category}</div>
-      <div class="currently-col-content">
-        <a href="${item.link}" target="${item.isExternal ? '_blank' : '_self'}" rel="noopener noreferrer">
-          <span>${item.title}</span>
-          <span class="arrow-icon">↗</span>
-        </a>
-      </div>
-    `;
-    gridEl.appendChild(col);
-  });
-}
-
-/* ==========================================================================
-   ROOMS (01 ENGINEER, 02 HIRE ME, 03 CREATIVE)
-   ========================================================================== */
-function initRooms(rooms) {
-  const grid = document.getElementById('roomsGrid');
-  if (!grid || rooms.length === 0) return;
-
-  grid.innerHTML = '';
-  rooms.forEach(room => {
-    const card = document.createElement('div');
-    card.className = 'room-card';
-    card.setAttribute('data-room-id', room.id);
-
-    card.innerHTML = `
-      <img src="${room.image}" alt="${room.title}" class="room-card-img" loading="lazy">
-      <div class="room-card-overlay">
-        <span class="room-number">${room.number}</span>
-        <h3 class="room-card-title">${room.title}</h3>
-        <p class="room-card-desc">${room.description}</p>
-        <span class="room-card-btn">${room.buttonText} →</span>
-      </div>
-    `;
-
-    card.addEventListener('click', () => {
-      openRoomModal(room);
-    });
-
-    grid.appendChild(card);
-  });
-}
-
-function openRoomModal(room) {
-  const modal = document.getElementById('roomModal');
-  const modalContainer = modal.querySelector('.modal-container');
-  if (!modal) return;
-
-  const highlightsHtml = (room.content.highlights || []).map(item => `
-    <div class="modal-highlight-card">
-      <span class="modal-highlight-tag">${item.tag}</span>
-      <h4>${item.title}</h4>
-      <p>${item.description}</p>
-    </div>
-  `).join('');
-
-  modalContainer.innerHTML = `
-    <button class="modal-close-btn" onclick="closeAllModals()">&times;</button>
-    <div class="modal-header-meta mono-tag">${room.number} · ${room.tagline}</div>
-    <h2 class="modal-title">${room.content.heading}</h2>
-    <div class="modal-body">
-      <p>${room.content.intro}</p>
-      <div class="modal-highlights-grid">
-        ${highlightsHtml}
-      </div>
-      <div style="margin-top: 2.2rem; display: flex; gap: 1rem; align-items: center;">
-        <button class="pill-btn-dark" onclick="openContactModal('${room.title}')">Inquire About This →</button>
-        <button class="pill-btn-light" onclick="closeAllModals()">Close</button>
-      </div>
-    </div>
-  `;
-
-  modal.classList.add('active');
-  document.body.style.overflow = 'hidden';
-}
-
-/* ==========================================================================
-   MONTHLY UPDATE CARD & ARTICLE READER
-   ========================================================================== */
-function initMonthlyUpdate(data) {
-  if (!data) return;
-
-  const badgeEl = document.getElementById('monthlyBadge');
-  const titleEl = document.getElementById('monthlyTitle');
-  const excerptEl = document.getElementById('monthlyExcerpt');
-  const imgEl = document.getElementById('monthlyImage');
-  const readBtn = document.getElementById('monthlyReadBtn');
-
-  if (badgeEl) badgeEl.textContent = data.badge;
-  if (titleEl) titleEl.textContent = data.title;
-  if (excerptEl) excerptEl.textContent = data.excerpt;
-  if (imgEl) imgEl.src = data.coverImage;
-
-  if (readBtn) {
-    readBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      openArticleModal(data);
-    });
-  }
-}
-
-function openArticleModal(data) {
-  const modal = document.getElementById('roomModal');
-  const modalContainer = modal.querySelector('.modal-container');
-  if (!modal) return;
-
-  modalContainer.innerHTML = `
-    <button class="modal-close-btn" onclick="closeAllModals()">&times;</button>
-    <div class="modal-header-meta mono-tag">${data.badge}</div>
-    <h2 class="modal-title">${data.title}</h2>
-    <div class="modal-media" style="margin-bottom: 1.8rem; border-radius: 18px; overflow: hidden; aspect-ratio: 16/9;">
-      <img src="${data.coverImage}" alt="Cover" style="width: 100%; height: 100%; object-fit: cover;">
-    </div>
-    <div class="modal-body" style="font-size: 1.05rem; line-height: 1.75;">
-      ${data.fullStory}
-      <div style="margin-top: 2.5rem;">
-        <button class="pill-btn-dark" onclick="closeAllModals()">Done Reading</button>
-      </div>
-    </div>
-  `;
-
-  modal.classList.add('active');
-  document.body.style.overflow = 'hidden';
-}
-
-/* ==========================================================================
-   MODALS MANAGEMENT (GENERIC, CONTACT, ROOM)
-   ========================================================================== */
-function initModals() {
-  // Backdrop click closes modal
-  document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
-    backdrop.addEventListener('click', (e) => {
-      if (e.target === backdrop) {
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        setQaOpen(false);
         closeAllModals();
       }
     });
-  });
 
-  // ESC key closes modal
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      closeAllModals();
-      closeSideDrawer();
+    // ==========================================================================
+    // 3. AMBIENT AUDIO SYNTHESIZER (Web Audio API)
+    // ==========================================================================
+    const musicButtons = document.querySelectorAll('.c-music, #qaMusicToggle, [data-tip*="music" i]');
+    let audioCtx = null;
+    let isPlayingAudio = false;
+    let activeOscillators = [];
+    let audioGainNode = null;
+
+    function startAmbientSound(mode = 'chill') {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+
+        const now = audioCtx.currentTime;
+        audioGainNode = audioCtx.createGain();
+        audioGainNode.gain.setValueAtTime(0.001, now);
+        audioGainNode.gain.exponentialRampToValueAtTime(0.12, now + 1.8);
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(320, now);
+        filter.frequency.exponentialRampToValueAtTime(1400, now + 3);
+
+        const frequencies = mode === 'house'
+          ? [130.81, 164.81, 196.00, 246.94, 293.66] // C maj 9 groove
+          : [146.83, 220.00, 293.66, 369.99, 440.00]; // Warm D maj 9 ambient
+
+        activeOscillators = frequencies.map((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          osc.type = i % 2 === 0 ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          osc.connect(filter);
+          osc.start(now);
+          return osc;
+        });
+
+        filter.connect(audioGainNode);
+        audioGainNode.connect(audioCtx.destination);
+        isPlayingAudio = true;
+        updateMusicButtonsUI(true);
+      } catch (err) {
+        console.warn('AudioContext not allowed yet:', err);
+      }
     }
-  });
 
-  // Wire up "Hire Me" triggers
-  document.querySelectorAll('[data-action="hire-me"]').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      openContactModal();
+    function stopAmbientSound() {
+      if (!audioCtx || !isPlayingAudio) return;
+      const now = audioCtx.currentTime;
+      if (audioGainNode) {
+        audioGainNode.gain.setValueAtTime(audioGainNode.gain.value, now);
+        audioGainNode.gain.exponentialRampToValueAtTime(0.0001, now + 0.8);
+      }
+      setTimeout(() => {
+        activeOscillators.forEach(osc => { try { osc.stop(); osc.disconnect(); } catch (_) {} });
+        activeOscillators = [];
+        isPlayingAudio = false;
+        updateMusicButtonsUI(false);
+      }, 850);
+    }
+
+    function updateMusicButtonsUI(playing) {
+      musicButtons.forEach(btn => {
+        btn.setAttribute('data-status', playing ? 'playing' : 'idle');
+        btn.setAttribute('data-tip', playing ? 'Sound playing (click to mute)' : 'Play ambient sound');
+        btn.setAttribute('aria-label', playing ? 'Pause ambient sound' : 'Play ambient sound');
+        if (playing) {
+          btn.style.color = '#22c55e';
+          btn.classList.add('is-playing');
+        } else {
+          btn.style.color = '';
+          btn.classList.remove('is-playing');
+        }
+        const label = btn.querySelector('.c-music-label');
+        if (label) {
+          label.textContent = playing ? 'Mute sound' : 'Play music';
+        }
+      });
+    }
+
+    musicButtons.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (isPlayingAudio) {
+          stopAmbientSound();
+        } else {
+          startAmbientSound('chill');
+        }
+      });
     });
-  });
 
-  // Contact Form Submission
-  const contactForm = document.getElementById('contactForm');
-  if (contactForm) {
-    contactForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const name = document.getElementById('contactName')?.value || 'Friend';
-      showToast(`Thank you, ${name}! Your message was logged.`);
-      contactForm.reset();
-      closeAllModals();
-    });
-  }
-}
+    window.playAmbientSound = startAmbientSound;
+    window.stopAmbientSound = stopAmbientSound;
 
-function openContactModal(prefillTopic = '') {
-  const modal = document.getElementById('contactModal');
-  if (!modal) return;
+    // ==========================================================================
+    // 4. FLOATING DOCK PHYSICS & SCROLL REVEAL
+    // ==========================================================================
+    let lastScrollY = window.scrollY;
+    let dockTimeout = null;
 
-  const topicInput = document.getElementById('contactTopic');
-  if (topicInput && prefillTopic) {
-    topicInput.value = `Collaboration Inquiry: ${prefillTopic}`;
-  }
+    function onScroll() {
+      if (!dock) return;
+      const currentScrollY = window.scrollY;
+      const scrollHeight = document.documentElement.scrollHeight;
+      const isAtBottom = window.innerHeight + currentScrollY >= scrollHeight - 60 && currentScrollY > 150;
 
-  modal.classList.add('active');
-  document.body.style.overflow = 'hidden';
-}
+      dock.setAttribute('data-big', isAtBottom ? 'true' : 'false');
+      if (dockExplore) dockExplore.setAttribute('data-show', isAtBottom ? 'true' : 'false');
 
-function closeAllModals() {
-  document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('active'));
-  document.body.style.overflow = '';
-}
+      const isScrollingDown = currentScrollY > lastScrollY && currentScrollY > 140;
+      dock.setAttribute('data-hidden', (!isAtBottom && isScrollingDown) ? 'true' : 'false');
 
-/* ==========================================================================
-   SIDE TOOLBAR & SIDE DRAWER
-   ========================================================================== */
-function initSideToolbar() {
-  const menuBtn = document.getElementById('sideMenuBtn');
-  const drawer = document.getElementById('sideDrawer');
-  const drawerBackdrop = document.getElementById('drawerBackdrop');
-  const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+      clearTimeout(dockTimeout);
+      dockTimeout = setTimeout(() => {
+        dock.setAttribute('data-hidden', 'false');
+      }, 300);
 
-  if (menuBtn && drawer) {
-    menuBtn.addEventListener('click', () => {
-      drawer.classList.add('active');
-      if (drawerBackdrop) drawerBackdrop.classList.add('active');
-    });
-  }
+      lastScrollY = currentScrollY;
+    }
 
-  if (closeDrawerBtn && drawer) {
-    closeDrawerBtn.addEventListener('click', closeSideDrawer);
-  }
+    window.addEventListener('scroll', onScroll, { passive: true });
 
-  if (drawerBackdrop) {
-    drawerBackdrop.addEventListener('click', closeSideDrawer);
-  }
+    // ==========================================================================
+    // 5. DOORS HOVER ACCORDION (Home Page)
+    // ==========================================================================
+    const doors = document.querySelectorAll('.c-door2');
+    const doorsParent = document.querySelector('.c-doors');
+    if (doorsParent && doors.length) {
+      doorsParent.addEventListener('mouseleave', () => {
+        doors.forEach(d => {
+          d.setAttribute('data-active', 'false');
+          d.setAttribute('data-dim', 'false');
+        });
+      });
 
-  // Smooth scroll for internal navigation
-  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', function(e) {
-      const targetId = this.getAttribute('href');
-      if (targetId && targetId !== '#') {
-        const targetElement = document.querySelector(targetId);
-        if (targetElement) {
-          e.preventDefault();
-          closeSideDrawer();
-          targetElement.scrollIntoView({ behavior: 'smooth' });
+      doors.forEach(door => {
+        door.addEventListener('mouseenter', () => {
+          doors.forEach(sibling => {
+            if (sibling === door) {
+              sibling.setAttribute('data-active', 'true');
+              sibling.setAttribute('data-dim', 'false');
+            } else {
+              sibling.setAttribute('data-active', 'false');
+              sibling.setAttribute('data-dim', 'true');
+            }
+          });
+        });
+      });
+    }
+
+    // ==========================================================================
+    // 6. ROLE PEEK MODAL DIALOG
+    // ==========================================================================
+    const peekRoot = document.querySelector('.c-peek-root') || document.getElementById('roleModal');
+    const peekBg = document.querySelector('.c-peek-bg') || document.getElementById('peekBg');
+    const peekClose = document.querySelector('.c-peek-close') || document.getElementById('peekCloseBtn');
+    const peekTitle = document.querySelector('.c-wordpeek-title') || document.getElementById('peekModalTitle');
+    const peekGrid = document.querySelector('.c-wordpeek-grid') || document.getElementById('peekModalGrid');
+    const peekEmpty = document.querySelector('.c-wordpeek-empty');
+
+    function openModal(title, desc = '', tags = []) {
+      if (!peekRoot) return;
+      if (peekTitle) peekTitle.textContent = title;
+
+      if (peekGrid) {
+        peekGrid.innerHTML = '';
+        const catalog = siteConfig.catalogWorks || [];
+        const q = title.toLowerCase();
+        const matches = catalog.filter(item =>
+          item.title.toLowerCase().includes(q) ||
+          item.role.toLowerCase().includes(q) ||
+          (item.tags && item.tags.some(t => q.includes(t) || t.includes(q)))
+        );
+
+        if (matches.length > 0) {
+          if (peekEmpty) peekEmpty.style.display = 'none';
+          matches.slice(0, 4).forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'c-wordpeek-card';
+            card.style.cssText = 'background: rgba(0,0,0,0.04); border-radius: 12px; padding: 16px; margin-bottom: 12px;';
+            card.innerHTML = `
+              <div style="font-family: var(--font-druk); font-size: 14px; text-transform: uppercase;">${item.title}</div>
+              <div class="c-eyebrow" style="color: var(--muted); font-size: 11px; margin: 4px 0;">${item.role} · ${item.year}</div>
+              <p style="font-size: 13.5px; line-height: 1.5; color: var(--fg); opacity: 0.85;">${item.summary}</p>
+            `;
+            peekGrid.appendChild(card);
+          });
+        } else {
+          if (peekEmpty) peekEmpty.style.display = 'block';
+          peekGrid.innerHTML = `
+            <div style="padding: 24px; text-align: center; color: var(--muted);">
+              <p style="font-size: 15px; margin-bottom: 12px;">Work and milestones related to <b>${title}</b> across Ghana, Ashesi, and international ventures.</p>
+              <a href="${siteConfig.rooms?.developer?.href || 'work/'}" class="c-btn c-btn-primary" style="display: inline-block; padding: 8px 18px; border-radius: 999px;">Explore The Full Catalogue →</a>
+            </div>
+          `;
         }
       }
+
+      peekRoot.style.display = 'grid';
+      document.body.style.overflow = 'hidden';
+      requestAnimationFrame(() => {
+        peekRoot.setAttribute('data-open', 'true');
+      });
+    }
+
+    function closeModal() {
+      if (!peekRoot) return;
+      peekRoot.setAttribute('data-open', 'false');
+      document.body.style.overflow = '';
+      setTimeout(() => {
+        peekRoot.style.display = 'none';
+      }, 220);
+    }
+
+    if (peekBg) peekBg.addEventListener('click', closeModal);
+    if (peekClose) peekClose.addEventListener('click', closeModal);
+
+    // Marquee badge click handlers on Home Page
+    document.querySelectorAll('.c-iam').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        openModal(btn.textContent.trim());
+      });
     });
-  });
-}
 
-function closeSideDrawer() {
-  const drawer = document.getElementById('sideDrawer');
-  const drawerBackdrop = document.getElementById('drawerBackdrop');
-  if (drawer) drawer.classList.remove('active');
-  if (drawerBackdrop) drawerBackdrop.classList.remove('active');
-}
+    window.openPortfolioModal = openModal;
+    window.closePortfolioModal = closeModal;
 
-/* ==========================================================================
-   AMBIENT AUDIO SYNTHESIZER (WEB AUDIO API)
-   Generates a soothing, peaceful ambient background chime when activated
-   ========================================================================== */
-let audioCtx = null;
-let isAudioPlaying = false;
-let ambientInterval = null;
+    // ==========================================================================
+    // 6.5 SCROLL REVEAL INTERSECTION OBSERVER
+    // ==========================================================================
+    const revealEls = document.querySelectorAll('.c-reveal, .c-rise, .c-eng-late');
+    if ('IntersectionObserver' in window) {
+      const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.setAttribute('data-in', 'true');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.05, rootMargin: '0px 0px 60px 0px' });
 
-function initAudioPlayer() {
-  const audioBtn = document.getElementById('audioToggleBtn');
-  if (!audioBtn) return;
-
-  audioBtn.addEventListener('click', () => {
-    if (!audioCtx) {
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    }
-
-    if (audioCtx.state === 'suspended') {
-      audioCtx.resume();
-    }
-
-    isAudioPlaying = !isAudioPlaying;
-    if (isAudioPlaying) {
-      startAmbientSound();
-      audioBtn.style.color = 'var(--accent-green)';
-      showToast('Ambient sound: ON 🎵');
+      revealEls.forEach(el => revealObserver.observe(el));
     } else {
-      stopAmbientSound();
-      audioBtn.style.color = '';
-      showToast('Ambient sound: OFF');
+      revealEls.forEach(el => el.setAttribute('data-in', 'true'));
+    }
+
+    // ==========================================================================
+    // 7. INITIALIZE WORDS SILHOUETTE (Home Page Only)
+    // ==========================================================================
+    if (typeof window.initSilhouette === 'function' && document.querySelector('.c-hero-stage')) {
+      const allWords = siteConfig.marqueeGroups
+        ? siteConfig.marqueeGroups.flatMap(g => g.words.map(w => w.w))
+        : ["Nana", "Amoako", "Accra", "Build", "Shoot", "Ship", "Code", "Film", "Design"];
+
+      window.silhouetteInstance = window.initSilhouette({
+        src: siteConfig.hero?.src || 'images/portrait/nana-grad-cutout.webp',
+        cutout: siteConfig.hero?.cutout !== false,
+        focus: siteConfig.hero?.focus || { x: 0.36, y: 0.15 },
+        backdrop: siteConfig.hero?.backdrop,
+        words: allWords,
+        brandWords: siteConfig.hero?.brandWords || ["Nana", "Amoako", "Accra"],
+        afterId: 'after-hero'
+      });
     }
   });
-}
-
-function startAmbientSound() {
-  const chords = [
-    [261.63, 329.63, 392.00, 523.25], // C major
-    [220.00, 261.63, 329.63, 440.00], // A minor
-    [174.61, 220.00, 261.63, 349.23], // F major
-    [196.00, 246.94, 293.66, 392.00]  // G major
-  ];
-
-  let chordIndex = 0;
-  playChord(chords[0]);
-
-  ambientInterval = setInterval(() => {
-    chordIndex = (chordIndex + 1) % chords.length;
-    playChord(chords[chordIndex]);
-  }, 4200);
-}
-
-function playChord(frequencies) {
-  if (!audioCtx || !isAudioPlaying) return;
-
-  frequencies.forEach(freq => {
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-
-    gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.015, audioCtx.currentTime + 1.2);
-    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 4.0);
-
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-
-    osc.start();
-    osc.stop(audioCtx.currentTime + 4.1);
-  });
-}
-
-function stopAmbientSound() {
-  if (ambientInterval) {
-    clearInterval(ambientInterval);
-    ambientInterval = null;
-  }
-}
-
-/* ==========================================================================
-   NEWSLETTER SUBSCRIPTION FORM
-   ========================================================================== */
-function initNewsletter() {
-  const form = document.getElementById('newsletterForm');
-  if (!form) return;
-
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const input = document.getElementById('newsletterEmail');
-    if (input && input.value) {
-      showToast('Thank you for subscribing! 🎉');
-      input.value = '';
-    }
-  });
-}
-
-/* ==========================================================================
-   TOAST HELPER
-   ========================================================================== */
-let toastTimeout;
-function showToast(message) {
-  let toast = document.getElementById('toastNotice');
-  if (!toast) {
-    toast = document.createElement('div');
-    toast.id = 'toastNotice';
-    toast.className = 'toast-notice';
-    document.body.appendChild(toast);
-  }
-
-  toast.textContent = message;
-  toast.classList.add('show');
-
-  clearTimeout(toastTimeout);
-  toastTimeout = setTimeout(() => {
-    toast.classList.remove('show');
-  }, 3200);
-}
-
-// Global hooks for HTML onclick & programmatic calls
-window.closeAllModals = closeAllModals;
-window.openContactModal = openContactModal;
-window.openRoomModal = openRoomModal;
-window.openArticleModal = openArticleModal;
-window.openRoomById = function(roomId) {
-  const config = window.PORTFOLIO_CONFIG || {};
-  const room = (config.rooms || []).find(r => r.id === roomId);
-  if (room) {
-    openRoomModal(room);
-  }
-};
-
+})();

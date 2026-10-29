@@ -1,467 +1,50 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Glen Alvianto · my little corner of the internet</title>
-  <meta name="description" content="Builder. Storyteller. Maker of things. Software engineer, creative developer, designer, and curious thinker.">
-  
-  <!-- Favicon placeholder with SVG -->
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌐</text></svg>">
-  
-  <!-- Google Fonts Preconnect -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  
-  <!-- Stylesheets -->
-  <link rel="stylesheet" href="styles/main.css">
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="theme-color" content="#0e0e0e"/>
+
+  <title>Nana Amoako · my little corner of the internet · Nana Amoako</title>
+  <meta name="description" content="Builder. Storyteller. Maker of things in Accra. Developer, founder, photographer, filmmaker, designer and writer."/>
+  <link rel="icon" type="image/png" href="./favicon.png"/>
+  <link rel="manifest" href="./site.webmanifest"/>
+
+  <!-- Google Web Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&family=Inter:ital,wght@0,100..900;1,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet"/>
+
+  <!-- Unified Master Stylesheet -->
+  <link rel="stylesheet" href="./styles/main.css"/>
 </head>
 <body>
 
-  <!-- =========================================================================
-       TOP QUICK NAV (Skip Intro)
-       ========================================================================= -->
-  <div class="top-nav">
-    <a href="#iam" class="skip-intro-btn">
-      <span>Skip intro</span>
-      <span>↓</span>
-    </a>
-  </div>
-
-  <!-- =========================================================================
-       HERO SCROLL-DRIVEN INTRO (NANA AMOAKO REFERENCE MATCH)
-       Pinned sequence: Ambient Words -> Silhouette Morph -> Photo Portrait Reveal
-       ========================================================================= -->
-  <div class="hero-scroll-track" id="heroTrack">
-    <div class="hero-sticky-stage" id="heroStickyStage">
-      
-      <!-- Background Ambient Word Cloud Marquee -->
-      <div id="heroWordcloud" class="hero-wordcloud-bg" aria-hidden="true"></div>
-
-      <!-- Hero Main Layout -->
-      <div class="hero-stage-layout">
-        <!-- Left: Big Editorial Typography (Pinned) -->
-        <div class="hero-content">
-          <h1 class="hero-title" id="heroName">
-            <span>GLEN</span>
-            <span>ALVIANTO</span>
-          </h1>
-          <p class="hero-subtitle" id="heroSubtitle">
-            Welcome to my little corner of the internet.
-          </p>
-          <div class="hero-traits-badges">
-            <span class="trait-category-pill academic">
-              <span class="dot green"></span> 15 Academic & Technical
-            </span>
-            <span class="trait-category-pill personal">
-              <span class="dot blue"></span> 15 Personal & Character
-            </span>
-          </div>
-        </div>
-
-        <!-- Right: Cinematic Silhouette & Photo Stage (No card frame!) -->
-        <div class="hero-subject-container" id="heroSubjectContainer">
-          <!-- Real Photo Cross-Fade Layer -->
-          <div class="hero-photo-layer" id="heroPhotoLayer">
-            <img src="assets/images/user-portrait.jpg" alt="Glen Alvianto" class="hero-photo-img" id="heroPhotoImg">
-            <div class="hero-photo-vignette"></div>
-          </div>
-
-          <!-- Typographic Silhouette Canvas -->
-          <canvas id="silhouetteCanvas" class="hero-silhouette-canvas"></canvas>
-
-          <div class="hero-scroll-prompt" id="heroScrollPrompt">
-            <span class="prompt-text">✦ Scroll down to form silhouette</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Sticky Stage Footer -->
-      <div class="hero-footer">
-        <a href="#iam" class="scroll-indicator" id="heroScrollIndicator">
-          <span class="scroll-dot"></span>
-          <span class="mono-tag">SCROLL TO MEET ME</span>
-        </a>
-      </div>
-
-    </div>
-  </div>
-
-  <!-- =========================================================================
-       "I AM A..." SECTION & CATEGORIZED INTERACTIVE ROLES
-       ========================================================================= -->
-  <section class="iam-section" id="iam">
-    <div class="container">
-      <div class="iam-layout">
-        <div class="iam-header">
-          <h2>I AM A</h2>
-        </div>
-        <div class="iam-roles-wrapper">
-          <!-- Category Tabs -->
-          <div class="iam-category-tabs" id="iamTabs">
-            <button class="iam-tab-btn active" data-category="all">All (30)</button>
-            <button class="iam-tab-btn" data-category="academic">
-              <span class="dot green"></span> Academic & Technical (15)
-            </button>
-            <button class="iam-tab-btn" data-category="personal">
-              <span class="dot blue"></span> Personal & Character (15)
-            </button>
-          </div>
-
-          <!-- Dynamic Role Badges -->
-          <div id="rolesCloud" class="roles-cloud">
-            <!-- Populated via scripts/app.js & scripts/config.js -->
-          </div>
-          <button id="toggleRolesBtn" class="toggle-roles-btn">
-            Tap to see all ↓
-          </button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- =========================================================================
-       CURRENTLY SECTION
-       ========================================================================= -->
-  <section class="currently-section" id="currently">
-    <div class="container">
-      <div class="currently-header">
-        <span class="mono-tag">CURRENTLY</span>
-        <span id="currentlyDate" class="mono-tag">UPDATED 2026-10-28</span>
-      </div>
-
-      <div class="currently-card" id="currentlyGrid">
-        <!-- 3 Columns dynamically rendered from config.js -->
-        <div class="currently-col">
-          <div class="currently-col-tag">BUILDING</div>
-          <div class="currently-col-content">
-            <a href="#" target="_blank">
-              <span>Interactive Portfolios & Web Experiments</span>
-              <span class="arrow-icon">↗</span>
-            </a>
-          </div>
-        </div>
-        <div class="currently-col">
-          <div class="currently-col-tag">CREATING</div>
-          <div class="currently-col-content">
-            <a href="#" target="_blank">
-              <span>Minimalist Design Systems & Motion</span>
-              <span class="arrow-icon">↗</span>
-            </a>
-          </div>
-        </div>
-        <div class="currently-col">
-          <div class="currently-col-tag">LEARNING</div>
-          <div class="currently-col-content">
-            <a href="#" target="_blank">
-              <span>Algorithmic Optimization & Performance</span>
-              <span class="arrow-icon">↗</span>
-            </a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- =========================================================================
-       THE MONTHLY UPDATE CARD
-       ========================================================================= -->
-  <section class="monthly-section" id="monthly">
-    <div class="container">
-      <div class="monthly-card">
-        <div class="monthly-card-header">
-          <div class="monthly-card-title-group">
-            <span id="monthlyBadge" class="monthly-badge">The monthly update · October 2026</span>
-            <h3 id="monthlyTitle" class="monthly-headline">Finally honing my talent</h3>
-          </div>
-          <button id="monthlyReadBtn" class="pill-btn-dark">
-            <span>Read it</span>
-            <span>→</span>
-          </button>
-        </div>
-
-        <div class="monthly-card-body">
-          <div class="monthly-media">
-            <img id="monthlyImage" src="assets/images/monthly-update.jpg" alt="The monthly update feature photo">
-          </div>
-          <div class="monthly-text-col">
-            <p id="monthlyExcerpt" class="monthly-excerpt">
-              October was the month I stopped thinking about the camera and started carrying it. A short memo of what happened and where we are heading next.
-            </p>
-            <a href="#rooms" class="pill-btn-light">
-              <span>All essays & letters</span>
-              <span>→</span>
-            </a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- =========================================================================
-       EXPLORE ANOTHER SIDE OF ME (THE 3 ROOMS)
-       ========================================================================= -->
-  <section class="rooms-section" id="rooms">
-    <div class="container">
-      <div class="rooms-header">
-        <h2 class="rooms-title">Explore another side of me.</h2>
-        <span class="rooms-subtitle">Three rooms. Pick one.</span>
-      </div>
-
-      <div class="rooms-grid" id="roomsGrid">
-        <!-- Rendered dynamically by app.js (01 Engineer, 02 Hire me, 03 Creative) -->
-      </div>
-    </div>
-  </section>
-
-  <!-- =========================================================================
-       FOOTER & NEWSLETTER
-       ========================================================================= -->
-  <footer class="site-footer" id="footer">
-    <div class="container">
-      <div class="footer-top-grid">
-        <div class="footer-branding">
-          <span class="footer-motto-tag">MY LITTLE CORNER OF THE INTERNET</span>
-          <h2 class="footer-motto-title">Mastermind. Doer.</h2>
-          <p class="footer-newsletter-text">
-            Subscribe to get my monthly update: what I'm learning, what I'm doing and what I'm thinking.
-          </p>
-          <form class="newsletter-form" id="newsletterForm">
-            <input type="email" id="newsletterEmail" class="newsletter-input" placeholder="you@email.com" required>
-            <button type="submit" class="pill-btn-dark">Subscribe</button>
-          </form>
-        </div>
-
-        <!-- Col 1: Rooms -->
-        <div class="footer-col">
-          <h4 class="footer-col-title">ROOMS</h4>
-          <ul class="footer-links-list">
-            <li><a href="#rooms">Engineer</a></li>
-            <li><a href="#rooms">Creative</a></li>
-            <li><a href="#contact" data-action="hire-me">Hire me</a></li>
-            <li><a href="#rooms">Everything</a></li>
-          </ul>
-        </div>
-
-        <!-- Col 2: Read -->
-        <div class="footer-col">
-          <h4 class="footer-col-title">READ</h4>
-          <ul class="footer-links-list">
-            <li><a href="#monthly">Essays & letters</a></li>
-            <li><a href="#contact" data-action="hire-me">Commission me</a></li>
-          </ul>
-        </div>
-
-        <!-- Col 3: Elsewhere -->
-        <div class="footer-col">
-          <h4 class="footer-col-title">ELSEWHERE</h4>
-          <ul class="footer-links-list">
-            <li><a href="https://github.com" target="_blank" rel="noopener">GitHub ↗</a></li>
-            <li><a href="https://linkedin.com" target="_blank" rel="noopener">LinkedIn ↗</a></li>
-            <li><a href="https://x.com" target="_blank" rel="noopener">X ↗</a></li>
-            <li><a href="https://instagram.com" target="_blank" rel="noopener">Instagram ↗</a></li>
-            <li><a href="mailto:glenalvianto@example.com">Email ↗</a></li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="footer-bottom-row">
-        <span>© 2026 GLEN ALVIANTO · BANDUNG, INDONESIA</span>
-        <a href="#hero">BACK TO TOP ↑</a>
-      </div>
-
-      <div class="footer-watermark">
-        <h2>EXPLORE ANOTHER SIDE OF ME</h2>
-      </div>
-    </div>
-  </footer>
-
-  <!-- =========================================================================
-       FLOATING LEFT UTILITY BAR
-       ========================================================================= -->
-  <aside class="floating-side-toolbar" aria-label="Quick Actions">
-    <!-- Menu Drawer Trigger -->
-    <button class="side-tool-btn" id="sideMenuBtn" title="Menu">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-        <line x1="9" y1="3" x2="9" y2="21"></line>
-      </svg>
-      <span class="side-tool-tooltip">Directory</span>
-    </button>
-
-    <!-- Rooms Jump -->
-    <a href="#rooms" class="side-tool-btn" title="Work & Rooms">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <rect x="3" y="3" width="7" height="7"></rect>
-        <rect x="14" y="3" width="7" height="7"></rect>
-        <rect x="14" y="14" width="7" height="7"></rect>
-        <rect x="3" y="14" width="7" height="7"></rect>
-      </svg>
-      <span class="side-tool-tooltip">Rooms</span>
-    </a>
-
-    <!-- Monthly Update Jump -->
-    <a href="#monthly" class="side-tool-btn" title="Writing">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
-        <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
-        <path d="M2 2l7.586 7.586"></path>
-        <circle cx="11" cy="11" r="2"></circle>
-      </svg>
-      <span class="side-tool-tooltip">Writing</span>
-    </a>
-
-    <!-- Hire Me Quick Action -->
-    <button class="side-tool-btn" data-action="hire-me" title="Commission Me">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-      </svg>
-      <span class="side-tool-tooltip">Commission</span>
-    </button>
-
-    <!-- Theme Switcher -->
-    <button class="side-tool-btn" id="themeToggleBtn" title="Toggle Theme">
-      <span id="themeIcon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-        </svg>
-      </span>
-      <span class="side-tool-tooltip">Theme</span>
-    </button>
-
-    <!-- Ambient Sound Chime -->
-    <button class="side-tool-btn" id="audioToggleBtn" title="Ambient Sound">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M9 18V5l12-2v13"></path>
-        <circle cx="6" cy="18" r="3"></circle>
-        <circle cx="18" cy="16" r="3"></circle>
-      </svg>
-      <span class="side-tool-tooltip">Ambient Audio</span>
-    </button>
-  </aside>
-
-  <!-- =========================================================================
-       FLOATING BOTTOM DOCK
-       ========================================================================= -->
-  <nav class="floating-bottom-dock" aria-label="Main Dock">
-    <a href="#hero" class="dock-brand">
-      <svg class="dock-brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <circle cx="12" cy="12" r="10"></circle>
-        <line x1="2" y1="12" x2="22" y2="12"></line>
-        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-      </svg>
-      <span>GLEN ALVIANTO</span>
-    </a>
-
-    <div class="dock-divider"></div>
-
-    <div class="dock-nav-items">
-      <a href="#rooms" class="dock-link" onclick="openRoomById('engineer')">
-        <span class="status-dot green"></span>
-        <span>Engineer</span>
-      </a>
-      <a href="#rooms" class="dock-link" onclick="openRoomById('creative')">
-        <span class="status-dot blue"></span>
-        <span>Creative</span>
-      </a>
-    </div>
-
-    <div class="dock-actions">
-      <button class="dock-hire-btn" data-action="hire-me">
-        <span class="dock-hire-dot"></span>
-        <span>Hire me</span>
+  <div class="corner" data-room="me" data-theme="light"><a href="#main" class="sr-only">Skip to content</a><button class="c-qa-tab" aria-label="Open quick access" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256"><path d="M216,36H40A20,20,0,0,0,20,56V200a20,20,0,0,0,20,20H216a20,20,0,0,0,20-20V56A20,20,0,0,0,216,36ZM44,60H76V196H44ZM212,196H100V60H212Z"></path></svg></button><aside class="c-qa" data-open="false" aria-label="Quick access"><button class="c-qa-toggle" aria-label="Expand quick access" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256"><path d="M216,36H40A20,20,0,0,0,20,56V200a20,20,0,0,0,20,20H216a20,20,0,0,0,20-20V56A20,20,0,0,0,216,36ZM44,60H76V196H44ZM212,196H100V60H212Z"></path></svg><span>Quick access</span></button><nav><a class="c-qa-item" data-tip="Everything I&#x27;ve made" aria-label="Everything I&#x27;ve made" href="./work/"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" fill="currentColor" viewBox="0 0 256 256"><path d="M112,56v48a8,8,0,0,1-8,8H56a8,8,0,0,1-8-8V56a8,8,0,0,1,8-8h48A8,8,0,0,1,112,56Zm88-8H152a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V56A8,8,0,0,0,200,48Zm-96,96H56a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V152A8,8,0,0,0,104,144Zm96,0H152a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V152A8,8,0,0,0,200,144Z" opacity="0.2"></path><path d="M200,136H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Zm0,64H152V152h48v48ZM104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48v48Zm-96,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48v48Z"></path></svg><span>Everything I&#x27;ve made</span></a><a class="c-qa-item" data-tip="Essays &amp; letters" aria-label="Essays &amp; letters" href="./writing/"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" fill="currentColor" viewBox="0 0 256 256"><path d="M128,48,68.32,70.38a8,8,0,0,0-5.08,6.17L40,216l139.45-23.24a8,8,0,0,0,6.17-5.08L208,128Zm-4,104a20,20,0,1,1,20-20A20,20,0,0,1,124,152Z" opacity="0.2"></path><path d="M248,92.68a15.86,15.86,0,0,0-4.69-11.31L174.63,12.68a16,16,0,0,0-22.63,0L123.57,41.11l-58,21.77A16.06,16.06,0,0,0,55.35,75.23L32.11,214.68A8,8,0,0,0,40,224a8.4,8.4,0,0,0,1.32-.11l139.44-23.24a16,16,0,0,0,12.35-10.17l21.77-58L243.31,104A15.87,15.87,0,0,0,248,92.68Zm-69.87,92.19L63.32,204l47.37-47.37a28,28,0,1,0-11.32-11.32L52,192.7,71.13,77.86,126,57.29,198.7,130ZM112,132a12,12,0,1,1,12,12A12,12,0,0,1,112,132Zm96-15.32L139.31,48l24-24L232,92.68Z"></path></svg><span>Essays &amp; letters</span></a><a class="c-qa-item" data-tip="Commission me" aria-label="Commission me" href="./commission/"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" fill="currentColor" viewBox="0 0 256 256"><path d="M200,152l-40,40L96,176,40,136,72.68,70.63,128,56l55.32,14.63L183.6,72H144L98.34,116.29a8,8,0,0,0,1.38,12.42C117.23,139.9,141,139.13,160,120Z" opacity="0.2"></path><path d="M254.3,107.91,228.78,56.85a16,16,0,0,0-21.47-7.15L182.44,62.13,130.05,48.27a8.14,8.14,0,0,0-4.1,0L73.56,62.13,48.69,49.7a16,16,0,0,0-21.47,7.15L1.7,107.9a16,16,0,0,0,7.15,21.47l27,13.51,55.49,39.63a8.06,8.06,0,0,0,2.71,1.25l64,16a8,8,0,0,0,7.6-2.1l55.07-55.08,26.42-13.21a16,16,0,0,0,7.15-21.46Zm-54.89,33.37L165,113.72a8,8,0,0,0-10.68.61C136.51,132.27,116.66,130,104,122L147.24,80h31.81l27.21,54.41ZM41.53,64,62,74.22,36.43,125.27,16,115.06Zm116,119.13L99.42,168.61l-49.2-35.14,28-56L128,64.28l9.8,2.59-45,43.68-.08.09a16,16,0,0,0,2.72,24.81c20.56,13.13,45.37,11,64.91-5L188,152.66Zm62-57.87-25.52-51L214.47,64,240,115.06Zm-87.75,92.67a8,8,0,0,1-7.75,6.06,8.13,8.13,0,0,1-1.95-.24L80.41,213.33a7.89,7.89,0,0,1-2.71-1.25L51.35,193.26a8,8,0,0,1,9.3-13l25.11,17.94L126,208.24A8,8,0,0,1,131.82,217.94Z"></path></svg><span>Commission me</span></a></nav><span class="c-qa-sep" aria-hidden="true"></span><button class="c-qa-item" aria-label="Switch to dark mode" data-tip="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" fill="currentColor" viewBox="0 0 256 256"><path d="M227.89,147.89A96,96,0,1,1,108.11,28.11,96.09,96.09,0,0,0,227.89,147.89Z" opacity="0.2"></path><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"></path></svg></button>
+      <button class="c-qa-item c-theme" id="qaThemeToggle" aria-label="Switch theme" data-tip="Dark mode">
+        <span class="theme-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" fill="currentColor" viewBox="0 0 256 256">
+            <path d="M227.89,147.89A96,96,0,1,1,108.11,28.11,96.09,96.09,0,0,0,227.89,147.89Z" opacity="0.2"></path>
+            <path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"></path>
+          </svg>
+        </span>
+        <span class="c-theme-label">Dark mode</span>
       </button>
-      <div class="dock-action-divider"></div>
-      <a href="assets/cv-sample.pdf" download class="dock-cv-btn" title="Download CV">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-          <polyline points="7 10 12 15 17 10"></polyline>
-          <line x1="12" y1="15" x2="12" y2="3"></line>
-        </svg>
-        <span>CV</span>
-      </a>
-    </div>
-  </nav>
 
-  <!-- =========================================================================
-       SIDE NAVIGATION DRAWER
-       ========================================================================= -->
-  <div id="drawerBackdrop" class="modal-backdrop"></div>
-  <aside id="sideDrawer" class="side-drawer" aria-label="Site Navigation">
-    <div>
-      <div style="display: flex; justify-content: space-between; align-items: center;">
-        <span class="mono-tag">EXPLORE DIRECTORY</span>
-        <button id="closeDrawerBtn" class="modal-close-btn" style="position: static;">&times;</button>
-      </div>
-      <ul class="drawer-links">
-        <li><a href="#hero">Home</a></li>
-        <li><a href="#iam">Identity</a></li>
-        <li><a href="#currently">Currently</a></li>
-        <li><a href="#monthly">Monthly Update</a></li>
-        <li><a href="#rooms">The Rooms</a></li>
-        <li><a href="#contact" data-action="hire-me">Hire Me</a></li>
-      </ul>
-    </div>
-    <div class="mono-tag" style="opacity: 0.6;">
-      Glen Alvianto · 2026
-    </div>
-  </aside>
+      <button class="c-qa-item c-music" id="qaMusicToggle" data-status="idle" aria-label="Play music" data-tip="Play music">
+        <span class="c-music-ic">
+          <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" fill="currentColor" viewBox="0 0 256 256">
+            <path d="M208,164a28,28,0,1,1-28-28A28,28,0,0,1,208,164ZM52,168a28,28,0,1,0,28,28A28,28,0,0,0,52,168Z" opacity="0.2"></path>
+            <path d="M212.92,17.69a8,8,0,0,0-6.86-1.45l-128,32A8,8,0,0,0,72,56V166.08A36,36,0,1,0,88,196V62.25l112-28v99.83A36,36,0,1,0,216,164V24A8,8,0,0,0,212.92,17.69ZM52,216a20,20,0,1,1,20-20A20,20,0,0,1,52,216Zm128-32a20,20,0,1,1,20-20A20,20,0,0,1,180,184Z"></path>
+          </svg>
+        </span>
+        <span class="c-music-label">Play music</span>
+      </button>
+</aside><div class="c-dock-explore" data-show="false" aria-hidden="true">Explore another side of me</div><nav class="c-dock" data-hidden="false" data-big="false" aria-label="Main"><a class="c-dock-name" aria-label="Nana Amoako, home" aria-current="page" href="./"><img src="./logo/nana-amoako-logo-black.png" alt="" width="24" height="24"/><span>Nana Amoako</span></a><span class="c-dock-sep" aria-hidden="true"></span><a class="c-roomtab" data-room="developer" title="Code, research, and things that compile." href="./engineer/"><span class="dot" aria-hidden="true"></span>Engineer</a><a class="c-roomtab" data-room="creative" title="Photography, film, motion, brand and design." href="./creative/"><span class="dot" aria-hidden="true"></span>Creative</a><span class="c-dock-sep" aria-hidden="true"></span><div class="c-hire-split" data-current="false"><a class="c-hire" title="Founder, writer, part-time DJ, human." href="./hire/"><span class="pulse" aria-hidden="true"></span>Hire me</a><a href="./cv.pdf" download="Nana Kwaku Amoako - CV.pdf" class="c-hire-cv" aria-label="Download CV (PDF)" title="Download CV (PDF)"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M228,144v64a12,12,0,0,1-12,12H40a12,12,0,0,1-12-12V144a12,12,0,0,1,24,0v52H204V144a12,12,0,0,1,24,0Zm-108.49,8.49a12,12,0,0,0,17,0l40-40a12,12,0,0,0-17-17L140,115V32a12,12,0,0,0-24,0v83L96.49,95.51a12,12,0,0,0-17,17Z"></path></svg><span>CV</span></a></div></nav><main id="main"><section class="c-hero" style="height:320vh" aria-label="Portrait made of words"><div class="c-hero-stage"><canvas aria-hidden="true"></canvas><div class="c-hero-shade" style="opacity:0" aria-hidden="true"></div><div class="c-hero-copy" style="transform:scale(1)"><h1><span style="display:block;white-space:nowrap">Nana</span><span style="display:block;white-space:nowrap">Amoako</span></h1><p style="opacity:1">Welcome to my little corner of the internet.</p><div class="c-scroll-cue" style="margin-top:28px;opacity:1"><i aria-hidden="true"></i> scroll to meet me</div></div><button class="c-btn c-btn-sm c-hero-skip">Skip intro ↓</button><div style="position:absolute;right:var(--gutter);top:50%" class="c-eyebrow">loading the words…</div></div><ul class="sr-only"><li>Software engineer</li><li>Full-stack engineer</li><li>Award-winning engineer</li><li>Founder</li><li>CEO</li><li>Product builder</li><li>Product manager</li><li>Researcher</li><li>Open-source contributor</li><li>Systems thinker</li><li>Photographer</li><li>Real estate photographer</li><li>Portrait photographer</li><li>Filmmaker</li><li>Video editor</li><li>Colour grader</li><li>Creative director</li><li>Brand designer</li><li>Graphic designer</li><li>UI/UX designer</li><li>DJ</li><li>Writer</li><li>Civic essayist</li><li>Technical writer</li><li>Storyteller</li><li>Strategist</li><li>Brand strategist</li><li>Public thinker</li><li>Entrepreneur</li><li>Business owner</li><li>Marketer</li><li>Public relations officer</li><li>Lead graphic designer</li><li>Team lead</li><li>Award winner</li><li>Accra native</li><li>Ashesi graduate</li><li>Chef</li><li>Faith-driven</li><li>Lifelong learner</li></ul></section><section id="after-hero" class="c-section"><div class="c-iam-wrap"><div class="c-iam-lead" aria-hidden="true"><span>I am a</span></div><div class="c-iam-rows"><div class="c-marquee" aria-label="I am a builder"><div class="c-marquee-row" data-reverse="false" style="--dur:46s"><button class="c-iam" tabindex="0">Software engineer</button><button class="c-iam" tabindex="0">Full-stack engineer</button><button class="c-iam" tabindex="0">Award-winning engineer</button><button class="c-iam" tabindex="0">Founder</button><button class="c-iam" tabindex="0">CEO</button><button class="c-iam" tabindex="0">Product builder</button><button class="c-iam" tabindex="0">Product manager</button><button class="c-iam" tabindex="0">Researcher</button><button class="c-iam" tabindex="0">Open-source contributor</button><button class="c-iam" tabindex="0">Systems thinker</button><button class="c-iam" tabindex="-1" aria-hidden="true">Software engineer</button><button class="c-iam" tabindex="-1" aria-hidden="true">Full-stack engineer</button><button class="c-iam" tabindex="-1" aria-hidden="true">Award-winning engineer</button><button class="c-iam" tabindex="-1" aria-hidden="true">Founder</button><button class="c-iam" tabindex="-1" aria-hidden="true">CEO</button><button class="c-iam" tabindex="-1" aria-hidden="true">Product builder</button><button class="c-iam" tabindex="-1" aria-hidden="true">Product manager</button><button class="c-iam" tabindex="-1" aria-hidden="true">Researcher</button><button class="c-iam" tabindex="-1" aria-hidden="true">Open-source contributor</button><button class="c-iam" tabindex="-1" aria-hidden="true">Systems thinker</button></div></div><div class="c-marquee" aria-label="I am a maker"><div class="c-marquee-row" data-reverse="true" style="--dur:55s"><button class="c-iam" tabindex="0">Photographer</button><button class="c-iam" tabindex="0">Real estate photographer</button><button class="c-iam" tabindex="0">Portrait photographer</button><button class="c-iam" tabindex="0">Filmmaker</button><button class="c-iam" tabindex="0">Video editor</button><button class="c-iam" tabindex="0">Colour grader</button><button class="c-iam" tabindex="0">Creative director</button><button class="c-iam" tabindex="0">Brand designer</button><button class="c-iam" tabindex="0">Graphic designer</button><button class="c-iam" tabindex="0">UI/UX designer</button><button class="c-iam" tabindex="0">DJ</button><button class="c-iam" tabindex="-1" aria-hidden="true">Photographer</button><button class="c-iam" tabindex="-1" aria-hidden="true">Real estate photographer</button><button class="c-iam" tabindex="-1" aria-hidden="true">Portrait photographer</button><button class="c-iam" tabindex="-1" aria-hidden="true">Filmmaker</button><button class="c-iam" tabindex="-1" aria-hidden="true">Video editor</button><button class="c-iam" tabindex="-1" aria-hidden="true">Colour grader</button><button class="c-iam" tabindex="-1" aria-hidden="true">Creative director</button><button class="c-iam" tabindex="-1" aria-hidden="true">Brand designer</button><button class="c-iam" tabindex="-1" aria-hidden="true">Graphic designer</button><button class="c-iam" tabindex="-1" aria-hidden="true">UI/UX designer</button><button class="c-iam" tabindex="-1" aria-hidden="true">DJ</button></div></div><div class="c-marquee" aria-label="I am a thinker"><div class="c-marquee-row" data-reverse="false" style="--dur:64s"><button class="c-iam" tabindex="0">Writer</button><button class="c-iam" tabindex="0">Civic essayist</button><button class="c-iam" tabindex="0">Technical writer</button><button class="c-iam" tabindex="0">Storyteller</button><button class="c-iam" tabindex="0">Strategist</button><button class="c-iam" tabindex="0">Brand strategist</button><button class="c-iam" tabindex="0">Public thinker</button><button class="c-iam" tabindex="-1" aria-hidden="true">Writer</button><button class="c-iam" tabindex="-1" aria-hidden="true">Civic essayist</button><button class="c-iam" tabindex="-1" aria-hidden="true">Technical writer</button><button class="c-iam" tabindex="-1" aria-hidden="true">Storyteller</button><button class="c-iam" tabindex="-1" aria-hidden="true">Strategist</button><button class="c-iam" tabindex="-1" aria-hidden="true">Brand strategist</button><button class="c-iam" tabindex="-1" aria-hidden="true">Public thinker</button></div></div><div class="c-marquee" aria-label="I am a leader"><div class="c-marquee-row" data-reverse="true" style="--dur:73s"><button class="c-iam" tabindex="0">Entrepreneur</button><button class="c-iam" tabindex="0">Business owner</button><button class="c-iam" tabindex="0">Marketer</button><button class="c-iam" tabindex="0">Public relations officer</button><button class="c-iam" tabindex="0">Lead graphic designer</button><button class="c-iam" tabindex="0">Team lead</button><button class="c-iam" tabindex="0">Award winner</button><button class="c-iam" tabindex="-1" aria-hidden="true">Entrepreneur</button><button class="c-iam" tabindex="-1" aria-hidden="true">Business owner</button><button class="c-iam" tabindex="-1" aria-hidden="true">Marketer</button><button class="c-iam" tabindex="-1" aria-hidden="true">Public relations officer</button><button class="c-iam" tabindex="-1" aria-hidden="true">Lead graphic designer</button><button class="c-iam" tabindex="-1" aria-hidden="true">Team lead</button><button class="c-iam" tabindex="-1" aria-hidden="true">Award winner</button></div></div><div class="c-marquee" aria-label="I am a human"><div class="c-marquee-row" data-reverse="false" style="--dur:82s"><button class="c-iam" tabindex="0">Accra native</button><button class="c-iam" tabindex="0">Ashesi graduate</button><button class="c-iam" tabindex="0">Chef</button><button class="c-iam" tabindex="0">Faith-driven</button><button class="c-iam" tabindex="0">Lifelong learner</button><button class="c-iam" tabindex="-1" aria-hidden="true">Accra native</button><button class="c-iam" tabindex="-1" aria-hidden="true">Ashesi graduate</button><button class="c-iam" tabindex="-1" aria-hidden="true">Chef</button><button class="c-iam" tabindex="-1" aria-hidden="true">Faith-driven</button><button class="c-iam" tabindex="-1" aria-hidden="true">Lifelong learner</button></div></div></div></div><div class="c-wrap"><p class="c-eyebrow" style="margin-top:18px;text-align:right">Tap to see more</p></div></section><section class="c-section"><div class="c-wrap"><div class="c-reveal " data-in="false" style="transition-delay:0ms"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px"><p class="c-eyebrow">Currently</p><span style="display:flex;gap:18px;align-items:baseline"><span class="c-eyebrow" style="color:var(--faint)">updated <!-- -->2026-10-25</span></span></div><div class="c-currently"><div><span class="c-eyebrow">Building</span><a href="https://glamphotoboothgh.com" target="_blank" rel="noreferrer"><b>Glam Photobooth GH<!-- --> ↗</b></a></div><div><span class="c-eyebrow">Shooting</span><a href="https://instagram.com/unclesettings" target="_blank" rel="noreferrer"><b>My life: content creation on Instagram<!-- --> ↗</b></a></div><div><span class="c-eyebrow">Learning</span><a href="https://youtu.be/hE4l9WyLF3U" target="_blank" rel="noreferrer"><b>Game theory<!-- --> ↗</b></a></div></div></div></div></section><section class="c-section"><div class="c-wrap"><div class="c-spotlight"><div class="c-reveal c-head" data-in="false" style="transition-delay:0ms"><div><p class="c-eyebrow">The monthly update · <!-- -->October 2026</p><h2 class="c-h2" style="margin-top:10px">Finally honing my talent</h2></div><a class="c-btn c-btn-primary" href="./writing/finally-honing-my-talent">Read it →</a></div><div class="c-update-teaser"><a class="c-video" style="border-radius:18px" href="./writing/finally-honing-my-talent"><img src="./images/opt/havenrae/living-2.webp" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"/></a><div><p class="c-muted" style="font-size:18px">October was the month I stopped thinking about the camera and started carrying it. A short memo of what happened.</p><a class="c-btn" style="margin-top:18px" href="./writing/">All essays &amp; letters →</a></div></div></div></div></section><section class="c-section"><div class="c-wrap"><div class="c-reveal c-head" data-in="false" style="transition-delay:0ms"><h2 class="c-h2">Explore another side of me.</h2><p class="c-muted">Three rooms. Pick one.</p></div><div class="c-doors"><a class="c-door2" data-active="false" data-dim="false" style="--glow:rgba(34, 197, 94, .5)" href="./engineer/"><img src="./images/opt/me-working-me-working6-large.webp" alt="" loading="lazy" style="object-position:50% 40%"/><span class="c-door2-shade" aria-hidden="true"></span><span class="c-door2-text"><span class="c-eyebrow">01</span><span class="c-door2-title">Engineer</span><span class="c-door2-blurb">Me behind the laptop: the apps, tools and research I&#x27;ve shipped, and why.</span><span class="c-door2-cta">See what I&#x27;ve built<!-- --> <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z"></path></svg></span></span></a><a class="c-door2" data-active="false" data-dim="false" style="--glow:rgba(250, 204, 21, .5)" href="./hire/"><img src="./images/opt/me-working-me-working2.webp" alt="" loading="lazy" style="object-position:70% 50%"/><span class="c-door2-shade" aria-hidden="true"></span><span class="c-door2-text"><span class="c-eyebrow">02</span><span class="c-door2-title">Hire me</span><span class="c-door2-blurb">Ventures, the master CV, and how to work with me.</span><span class="c-door2-cta">Let&#x27;s work together<!-- --> <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z"></path></svg></span></span></a><a class="c-door2" data-active="false" data-dim="false" style="--glow:rgba(47, 111, 237, .55)" href="./creative/"><img src="./images/opt/me-working-me-working4-large.webp" alt="" loading="lazy" style="object-position:50% 45%"/><span class="c-door2-shade" aria-hidden="true"></span><span class="c-door2-text"><span class="c-eyebrow">03</span><span class="c-door2-title">Creative</span><span class="c-door2-blurb">Photography, film and design. Tell me the idea; I&#x27;ll bring the camera.</span><span class="c-door2-cta">Step inside<!-- --> <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z"></path></svg></span></span></a></div></div></section></main><footer class="c-footer"><div class="c-wrap c-footer-grid"><div><p class="c-eyebrow">my little corner of the internet</p><p class="c-h3" style="margin-top:10px">Mastermind. Doer.</p><p class="c-muted" style="margin:18px 0 14px">Subscribe to get my monthly update: what I&#x27;m learning, what I&#x27;m doing and what I&#x27;m thinking.</p><form style="display:grid;gap:8px;max-width:420px"><div style="display:flex;gap:8px"><label for="sub-email" class="sr-only">Email</label><input id="sub-email" class="c-input" type="email" required="" placeholder="you@email.com" value=""/><input tabindex="-1" autoComplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px" name="website"/><button class="c-btn c-btn-primary" type="submit">Subscribe</button></div></form></div><div><h4>Rooms</h4><ul><li><a href="./engineer/">Engineer</a></li><li><a href="./creative/">Creative</a></li><li><a href="./hire/">Hire me</a></li><li><a href="./work/">Everything</a></li></ul></div><div><h4>Read</h4><ul><li><a href="./writing/">Essays &amp; letters</a></li><li><a href="./commission/">Commission me</a></li></ul></div><div><h4>Elsewhere</h4><ul><li><a href="https://github.com/nanadotam" target="_blank" rel="noreferrer">GitHub<!-- --> ↗</a></li><li><a href="https://linkedin.com/in/nanaamoako" target="_blank" rel="noreferrer">LinkedIn<!-- --> ↗</a></li><li><a href="https://x.com/unclesettings" target="_blank" rel="noreferrer">X<!-- --> ↗</a></li><li><a href="https://instagram.com/unclesettings" target="_blank" rel="noreferrer">Instagram<!-- --> ↗</a></li><li><a href="mailto:unclesettings@gmail.com">Email</a></li></ul></div></div><div class="c-wrap" style="margin-top:48px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px"><span class="c-eyebrow">© <!-- -->2026<!-- --> <!-- -->Nana Kwaku Amoako<!-- --> · <!-- -->Accra, Ghana</span><a class="c-eyebrow" href="./">The old site →</a></div></footer></div>
 
-  <!-- =========================================================================
-       MODAL CONTAINERS (Room Detail & Contact Modal)
-       ========================================================================= -->
-  <!-- Room & Article Detail Modal -->
-  <div id="roomModal" class="modal-backdrop" role="dialog" aria-modal="true">
-    <div class="modal-container">
-      <!-- Populated dynamically via app.js -->
-    </div>
-  </div>
-
-  <!-- Hire Me / Contact Form Modal -->
-  <div id="contactModal" class="modal-backdrop" role="dialog" aria-modal="true">
-    <div class="modal-container">
-      <button class="modal-close-btn" onclick="closeAllModals()">&times;</button>
-      <div class="modal-header-meta mono-tag">AVAILABLE FOR COLLABORATION</div>
-      <h2 class="modal-title">Let's create something remarkable.</h2>
-      <p class="modal-body" style="margin-bottom: 1.5rem;">
-        Have a project in mind, an engineering problem to solve, or looking to commission creative direction? Send a note below or email directly at <a href="mailto:glenalvianto@example.com" style="text-decoration: underline; font-weight: 600;">glenalvianto@example.com</a>.
-      </p>
-
-      <form id="contactForm" class="contact-form">
-        <input type="hidden" id="contactTopic" value="">
-        <div class="form-group">
-          <label for="contactName">Your Name</label>
-          <input type="text" id="contactName" class="form-input" placeholder="e.g. Alex Morgan" required>
-        </div>
-        <div class="form-group">
-          <label for="contactEmail">Email Address</label>
-          <input type="email" id="contactEmail" class="form-input" placeholder="alex@example.com" required>
-        </div>
-        <div class="form-group">
-          <label for="contactMessage">Project Details / Message</label>
-          <textarea id="contactMessage" class="form-textarea" placeholder="Tell me about your idea, timeline, or scope..." required></textarea>
-        </div>
-        <button type="submit" class="pill-btn-dark" style="align-self: flex-start; margin-top: 0.5rem;">
-          <span>Send Message</span>
-          <span>→</span>
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Scripts -->
-  <script src="scripts/config.js"></script>
-  <script src="scripts/silhouette.js"></script>
-  <script src="scripts/app.js"></script>
-  <script>
-    // Helper to open specific room from dock
-    function openRoomById(roomId) {
-      if (!window.PORTFOLIO_CONFIG) return;
-      const room = window.PORTFOLIO_CONFIG.rooms.find(r => r.id === roomId);
-      if (room) {
-        openRoomModal(room);
-      }
-    }
-  </script>
+  <!-- Page Interaction Scripts -->
+  <script src="./scripts/config.js"></script>
+  <script src="./scripts/silhouette.js"></script>
+  <script src="./scripts/app.js"></script>
 </body>
 </html>
