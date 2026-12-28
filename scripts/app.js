@@ -10,8 +10,7 @@
     const corner = document.querySelector('.corner');
     const dock = document.querySelector('.c-dock');
     const dockExplore = document.querySelector('.c-dock-explore');
-    const dockLogo = document.querySelector('.c-dock-name img');
-    const qaTab = document.querySelector('.c-qa-tab');
+        const qaTab = document.querySelector('.c-qa-tab');
     const qaAside = document.querySelector('.c-qa');
     const qaToggle = document.querySelector('.c-qa-toggle');
     const qaScrim = document.querySelector('.c-qa-scrim');
@@ -19,7 +18,7 @@
     // ==========================================================================
     // 1. THEME SWITCHER (Dark Mode / Light Mode)
     // ==========================================================================
-    const themeButtons = document.querySelectorAll('.c-theme, #qaThemeToggle, [data-tip*="mode" i], [aria-label*="mode" i]');
+    const themeButtons = document.querySelectorAll('#qaThemeToggle, .c-theme');
 
     function getPreferredTheme() {
       const saved = localStorage.getItem('corner-theme');
@@ -68,10 +67,7 @@
         document.body.style.color = fg;
       }
 
-      // Update dock logo
-      if (dockLogo && dockLogo.src) {
-        dockLogo.src = dockLogo.src.replace(/nana-amoako-logo-(black|white)\.png/, isDark ? 'nana-amoako-logo-white.png' : 'nana-amoako-logo-black.png');
-      }
+      
 
       renderThemeIcons(theme);
 
@@ -407,17 +403,60 @@
     if (typeof window.initSilhouette === 'function' && document.querySelector('.c-hero-stage')) {
       const allWords = siteConfig.marqueeGroups
         ? siteConfig.marqueeGroups.flatMap(g => g.words.map(w => w.w))
-        : ["Nana", "Amoako", "Accra", "Build", "Shoot", "Ship", "Code", "Film", "Design"];
+        : ["Glen", "David", "Hadiono", "Bandung", "Build", "Code", "Ship", "Engineer", "Informatics"];
 
       window.silhouetteInstance = window.initSilhouette({
-        src: siteConfig.hero?.src || 'images/portrait/nana-grad-cutout.webp',
+        src: siteConfig.hero?.src || 'images/portrait/glen-cutout.webp',
         cutout: siteConfig.hero?.cutout !== false,
-        focus: siteConfig.hero?.focus || { x: 0.36, y: 0.15 },
+        focus: siteConfig.hero?.focus || { x: 0.50, y: 0.47 },
         backdrop: siteConfig.hero?.backdrop,
         words: allWords,
-        brandWords: siteConfig.hero?.brandWords || ["Nana", "Amoako", "Accra"],
+        brandWords: siteConfig.hero?.brandWords || ["Glen", "David", "Hadiono", "Bandung"],
         afterId: 'after-hero'
       });
     }
+
+    // ==========================================================================
+    // 8. HOME SPOTLIGHT INTERACTIVE PROJECT SWITCHER
+    // ==========================================================================
+    const tabLunch = document.getElementById('tabLunch');
+    const tabValas = document.getElementById('tabValas');
+    if (tabLunch) {
+      tabLunch.addEventListener('click', () => window.switchSpotlight('lunch'));
+    }
+    if (tabValas) {
+      tabValas.addEventListener('click', () => window.switchSpotlight('valas'));
+    }
   });
+
+  // Global spotlight switcher available immediately
+  window.switchSpotlight = function(project) {
+    const img = document.getElementById('spotlightImg');
+    const badgeText = document.getElementById('spotlightBadgeText');
+    const tabLunch = document.getElementById('tabLunch');
+    const tabValas = document.getElementById('tabValas');
+    if (!img) return;
+
+    if (project === 'valas') {
+      img.style.opacity = '0';
+      setTimeout(() => {
+        img.src = './images/opt/projects/valas-cms.webp';
+        img.alt = 'Valas Company Profile CMS - PT Armada Valasindo';
+        img.style.opacity = '1';
+      }, 150);
+      if (badgeText) badgeText.textContent = 'Armada Valasindo · Company Profile CMS';
+      if (tabLunch) tabLunch.setAttribute('aria-pressed', 'false');
+      if (tabValas) tabValas.setAttribute('aria-pressed', 'true');
+    } else {
+      img.style.opacity = '0';
+      setTimeout(() => {
+        img.src = './images/opt/projects/lunch-attendance.webp';
+        img.alt = 'Internal Lunch Attendance & Billing System - PT Mekar Armada Jaya';
+        img.style.opacity = '1';
+      }, 150);
+      if (badgeText) badgeText.textContent = 'New Armada Group · Lunch Attendance System';
+      if (tabLunch) tabLunch.setAttribute('aria-pressed', 'true');
+      if (tabValas) tabValas.setAttribute('aria-pressed', 'false');
+    }
+  };
 })();

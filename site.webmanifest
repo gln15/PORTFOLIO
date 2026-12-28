@@ -1,7 +1,7 @@
 {
-  "name": "Nana Amoako - Developer & Designer",
-  "short_name": "Nana Amoako",
-  "description": "Portfolio showcasing full-stack development and creative design work",
+  "name": "Glen David Hadiono - Software Engineer & Back-End QA",
+  "short_name": "Glen David",
+  "description": "Portfolio of Glen David Hadiono, Undergraduate Informatics Student at Telkom University",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#000000",
@@ -21,7 +21,7 @@
       "purpose": "any"
     }
   ],
-  "categories": ["portfolio", "design", "development"],
+  "categories": ["portfolio", "engineering", "backend", "development"],
   "lang": "en",
   "dir": "ltr"
-} 
+}

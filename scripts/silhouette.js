@@ -59,9 +59,15 @@ function initSilhouette(options = {}) {
     const sampleCanvas = document.createElement("canvas");
     sampleCanvas.width = targetW;
     sampleCanvas.height = targetH;
+    const sCtx = sampleCanvas.getContext("2d", { willReadFrequently: true });
     let imgData;
     try {
-      imgData = sCtx.getImageData(0, 0, targetW, targetH).data;
+      if (sCtx && img) {
+        sCtx.drawImage(img, 0, 0, targetW, targetH);
+        imgData = sCtx.getImageData(0, 0, targetW, targetH).data;
+      } else {
+        throw new Error("Context unavailable");
+      }
     } catch (e) {
       console.warn("Canvas getImageData tainted (likely file:// protocol). Using procedural silhouette fallback.");
       imgData = new Uint8ClampedArray(targetW * targetH * 4);
@@ -441,7 +447,7 @@ function initSilhouette(options = {}) {
   const cleanUrl = url => (url && url.startsWith('/') ? url.slice(1) : url);
   const mask = new Image();
   mask.decoding = "async";
-  mask.src = cleanUrl(options.src) || "images/portrait/nana-grad-cutout.webp";
+  mask.src = cleanUrl(options.src) || "images/portrait/glen-cutout.webp";
 
   if (options.backdrop) {
     const full = new Image();
