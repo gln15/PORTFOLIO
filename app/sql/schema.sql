@@ -57,11 +57,12 @@ ON DUPLICATE KEY UPDATE
     `nim` = VALUES(`nim`),
     `nama` = VALUES(`nama`);
 
--- 6. Seed Data Dummy Pesan Guestbook Awal (Untuk Pengujian Paginasi > 5 Entri)
-INSERT INTO `guestbook` (`route_id`, `nama`, `pesan`, `created_at`) VALUES
-    ('m0', 'Asep', 'Tampilan dark streetwear-nya keren banget Bas! Portofolio SuperKost dan PoluSee sangat inspiratif.', DATE_SUB(NOW(), INTERVAL 6 HOUR)),
-    ('m1', 'Naufal', 'Tes integrasi database bersama dari node m1. Koneksi PDO berjalan lancar tanpa kendala!', DATE_SUB(NOW(), INTERVAL 5 HOUR)),
-    ('m2', 'Yury', 'Halo tim! Sudah cek fitur guestbook dan validasi inputnya, siap untuk demo Pra-UTS minggu ini.', DATE_SUB(NOW(), INTERVAL 4 HOUR)),
-    ('m3', 'Nadia', 'Semangat asisten dosen 3 kelasnya Babas! ChronosPlan sangat membantu buat ngatur jadwal kuliah.', DATE_SUB(NOW(), INTERVAL 3 HOUR)),
-    ('m4', 'Adam', 'Paginasi dan prepared statement PDO sudah aman. Good job ketua m0!', DATE_SUB(NOW(), INTERVAL 2 HOUR)),
-    ('m0', 'Dosen Pengampu (Simulasi)', 'Struktur direktori rapi, pemisahan kredensial di config/db.php sudah tepat sesuai standar keamanan.', DATE_SUB(NOW(), INTERVAL 1 HOUR));
+-- 6. Seed Data Dummy Pesan Guestbook Awal (Idempoten, > 5 Entri untuk Pengujian Paginasi & Filter m0-m5)
+INSERT IGNORE INTO `guestbook` (`id`, `route_id`, `nama`, `pesan`, `created_at`) VALUES
+    (1, 'm0', 'Zulfa Almajid Basyaasyah', 'Halo semuanya! Node m0 aktif dan siap melayani integrasi Guestbook Kelompok Terdistribusi IF-48-05.', DATE_SUB(NOW(), INTERVAL 6 HOUR)),
+    (2, 'm1', 'Glen David Hadiono', 'Tes integrasi database bersama dari node m1. Koneksi PDO dan prepared statement berjalan lancar tanpa kendala!', DATE_SUB(NOW(), INTERVAL 5 HOUR)),
+    (3, 'm2', 'Meyneza Ari Dwi Astuti', 'Halo tim! Sudah cek fitur guestbook, pencarian, pengurutan, dan validasi inputnya. Siap untuk demo Pra-UTS!', DATE_SUB(NOW(), INTERVAL 4 HOUR)),
+    (4, 'm3', 'Dini Nadia Mawaddah', 'Semangat terus untuk seluruh tim IF-48-05! Fitur filter per node dan paginasi sudah berjalan dengan baik.', DATE_SUB(NOW(), INTERVAL 3 HOUR)),
+    (5, 'm4', 'Yuriko Astiani', 'Paginasi, validasi client-server, dan proteksi XSS sudah aman. Good job untuk seluruh anggota kelompok!', DATE_SUB(NOW(), INTERVAL 2 HOUR)),
+    (6, 'm5', 'Ravananda Nadhzief Atthalah', 'Tes kirim pesan dari node m5 untuk memastikan seluruh 6 node anggota (m0 - m5) terintegrasi dengan baik.', DATE_SUB(NOW(), INTERVAL 90 MINUTE)),
+    (7, 'm0', 'Dosen Pengampu', 'Struktur direktori rapi, pemisahan kredensial di config/db.php sudah tepat sesuai standar keamanan.', DATE_SUB(NOW(), INTERVAL 1 HOUR));

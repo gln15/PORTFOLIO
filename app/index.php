@@ -2,316 +2,553 @@
 declare(strict_types=1);
 
 /**
- * Aplikasi Bersama (Kelompok) - Starter & Placeholder Slot
- * Proyek: Personal Page dan Aplikasi Bersama (Pra-UTS Komputasi Awan)
- * 
- * File ini merupakan titik masuk (entry point) aplikasi bersama yang berada di folder `app/`.
- * Routing dari personal page telah terhubung ke file ini baik via iframe embed (?embed=1)
- * maupun tampilan mandiri.
+ * Halaman Antarmuka Aplikasi Bersama (Guestbook)
+ * Mendukung mode standalone maupun mode embed di halaman utama.
  */
 
-// Muat identitas lokal mahasiswa
-$identityPath = __DIR__ . '/../identity.php';
-if (file_exists($identityPath)) {
-    require_once $identityPath;
-}
-
-$servedNama   = defined('MEMBER_NAMA') ? (string) MEMBER_NAMA : 'Glen David Hadiono';
-$servedNim    = defined('MEMBER_NIM') ? (string) MEMBER_NIM : '103012400106';
-$servedRoute  = defined('MEMBER_ROUTE') ? (string) MEMBER_ROUTE : 'm1';
-$servedProdi  = defined('MEMBER_PRODI') ? (string) MEMBER_PRODI : 'S1 Informatika - Telkom University';
-$servedKelas  = defined('MEMBER_KELAS') ? (string) MEMBER_KELAS : 'IF-48-05';
+require_once __DIR__ . '/../identity.php';
+require_once __DIR__ . '/lib/db.php';
 
 $isEmbed = isset($_GET['embed']) && $_GET['embed'] === '1';
+$memberNickname = defined('MEMBER_NICKNAME') && !empty(MEMBER_NICKNAME)
+    ? (string) MEMBER_NICKNAME
+    : (defined('MEMBER_NAMA') ? (string) MEMBER_NAMA : 'MEMBER');
+$perPage = 5;
+$page    = isset($_GET['page']) ? max(1, (int) $_GET['page']) : 1;
+
+// Filter opsional berdasarkan route_id
+$filterRoute = isset($_GET['route']) ? trim((string) $_GET['route']) : '';
+$validRoutes = ['m0', 'm1', 'm2', 'm3', 'm4', 'm5'];
+if (!in_array($filterRoute, $validRoutes, true)) {
+    $filterRoute = '';
+}
+
+// Konfigurasi & Whitelist Pengurutan (Sort Berdasarkan ID, Nama, Tanggal, Waktu, Node + ASC/DESC)
+$sortOptions = [
+    'id'      => ['label' => 'ID',      'title' => 'Urutkan berdasarkan ID Pesan (#ID)'],
+    'nama'    => ['label' => 'Nama',    'title' => 'Urutkan berdasarkan Nama Pengirim'],
+    'tanggal' => ['label' => 'Tanggal', 'title' => 'Urutkan berdasarkan Tanggal Kirim'],
+    'waktu'   => ['label' => 'Waktu',   'title' => 'Urutkan berdasarkan Waktu / Jam Kirim'],
+    'node'    => ['label' => 'Node',    'title' => 'Urutkan berdasarkan Node Asal Penerima (m0-m5)'],
+];
+
+$rawSort = isset($_GET['sort']) ? strtolower(trim((string) $_GET['sort'])) : 'tanggal';
+$sortBy  = array_key_exists($rawSort, $sortOptions) ? $rawSort : 'tanggal';
+
+$rawDir  = isset($_GET['dir']) ? strtolower(trim((string) $_GET['dir'])) : 'desc';
+$sortDir = in_array($rawDir, ['asc', 'desc'], true) ? $rawDir : 'desc';
+$dirSql  = $sortDir === 'asc' ? 'ASC' : 'DESC';
+
+$orderByMap = [
+    'id'      => "g.id {$dirSql}",
+    'nama'    => "g.nama {$dirSql}, g.id DESC",
+    'tanggal' => "g.created_at {$dirSql}, g.id {$dirSql}",
+    'waktu'   => "TIME(g.created_at) {$dirSql}, g.id {$dirSql}",
+    'node'    => "g.route_id {$dirSql}, g.created_at DESC, g.id DESC",
+];
+$orderByClause = $orderByMap[$sortBy];
+
+$errors     = [];
+$successMsg = '';
+$oldNama    = '';
+$oldPesan   = '';
+$dbError    = null;
+
+if (isset($_GET['status']) && $_GET['status'] === 'created') {
+    $successMsg = 'Pesan Anda berhasil tercatat ke dalam Guestbook melalui node ' . htmlspecialchars(MEMBER_ROUTE, ENT_QUOTES, 'UTF-8') . '.';
+}
+
+try {
+    $pdo = get_db_connection();
+
+    // Pastikan data anggota lokal terdaftar di tabel anggota agar FK selalu valid
+    $ensureMemberStmt = $pdo->prepare(
+        'INSERT IGNORE INTO anggota (route_id, nim, nama) VALUES (:route_id, :nim, :nama)'
+    );
+    $ensureMemberStmt->execute([
+        ':route_id' => MEMBER_ROUTE,
+        ':nim'      => MEMBER_NIM,
+        ':nama'     => MEMBER_NAMA,
+    ]);
+
+    // Proses form POST (Validasi Sisi Server + PDO Prepared Statement)
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+        $oldNama   = trim((string) ($_POST['nama'] ?? ''));
+        $oldPesan  = trim((string) ($_POST['pesan'] ?? ''));
+        $wordCount = $oldPesan === '' ? 0 : count(preg_split('/\s+/u', $oldPesan, -1, PREG_SPLIT_NO_EMPTY));
+
+        if ($oldNama === '') {
+            $errors['nama'] = 'Nama pengirim wajib diisi.';
+        } elseif (mb_strlen($oldNama) < 2) {
+            $errors['nama'] = 'Nama pengirim minimal terdiri dari 2 karakter.';
+        } elseif (mb_strlen($oldNama) > 100) {
+            $errors['nama'] = 'Nama pengirim maksimal 100 karakter.';
+        } elseif (!preg_match('/^[a-zA-Z\s]+$/', $oldNama)) {
+            $errors['nama'] = 'Nama hanya boleh berupa huruf dan spasi (tidak boleh mengandung simbol atau angka).';
+        }
+
+        if ($oldPesan === '') {
+            $errors['pesan'] = 'Isi pesan tidak boleh kosong.';
+        } elseif (mb_strlen($oldPesan) < 5) {
+            $errors['pesan'] = 'Isi pesan minimal terdiri dari 5 karakter.';
+        } elseif ($wordCount > 1000) {
+            $errors['pesan'] = "Isi pesan tidak boleh melebihi 1000 kata (saat ini: {$wordCount} kata).";
+        } elseif (strlen($oldPesan) > 60000) {
+            $errors['pesan'] = 'Isi pesan terlalu panjang untuk disimpan.';
+        }
+
+        if (empty($errors)) {
+            $insertStmt = $pdo->prepare(
+                'INSERT INTO guestbook (route_id, nama, pesan) VALUES (:route_id, :nama, :pesan)'
+            );
+            $insertStmt->execute([
+                ':route_id' => MEMBER_ROUTE,
+                ':nama'     => $oldNama,
+                ':pesan'    => $oldPesan,
+            ]);
+
+            $redirectParams = ['status' => 'created', 'page' => 1];
+            if ($isEmbed) {
+                $redirectParams['embed'] = '1';
+            }
+            header('Location: index.php?' . http_build_query($redirectParams));
+            exit;
+        }
+    }
+
+    // Keyword pencarian opsional (berdasarkan nama ATAU keyword isi pesan)
+    $searchQuery = isset($_GET['q']) ? trim((string) $_GET['q']) : '';
+
+    // Susun WHERE clauses dan PDO parameter bindings secara aman (Prepared Statement)
+    $whereConditions = [];
+    $queryParams     = [];
+    if ($filterRoute !== '') {
+        $whereConditions[] = 'g.route_id = :route_id';
+        $queryParams[':route_id'] = $filterRoute;
+    }
+
+    if ($searchQuery !== '') {
+        $escapedLike = '%' . addcslashes($searchQuery, '\\%_') . '%';
+        $whereConditions[] = '(g.nama LIKE :search_nama OR g.pesan LIKE :search_pesan)';
+        $queryParams[':search_nama']  = $escapedLike;
+        $queryParams[':search_pesan'] = $escapedLike;
+    }
+
+    $whereSql = !empty($whereConditions) ? ' WHERE ' . implode(' AND ', $whereConditions) : '';
+
+    // Hitung total baris untuk paginasi berdasarkan filter & search
+    $countSql  = 'SELECT COUNT(*) FROM guestbook g' . $whereSql;
+    $countStmt = $pdo->prepare($countSql);
+    $countStmt->execute($queryParams);
+    $totalEntries = (int) $countStmt->fetchColumn();
+    $totalPages   = max(1, (int) ceil($totalEntries / $perPage));
+
+    if ($page > $totalPages) {
+        $page = $totalPages;
+    }
+    $offset = ($page - 1) * $perPage;
+
+    // Ambil daftar pesan beserta informasi anggota (JOIN + filter pencarian + urutan whitelist)
+    $listSql = "
+        SELECT g.id, g.route_id, g.nama, g.pesan, g.created_at, a.nama AS anggota_nama, a.nim AS anggota_nim
+        FROM guestbook g
+        LEFT JOIN anggota a ON g.route_id = a.route_id
+        {$whereSql}
+        ORDER BY {$orderByClause}
+        LIMIT :limit OFFSET :offset
+    ";
+    $listStmt = $pdo->prepare($listSql);
+    foreach ($queryParams as $paramKey => $paramVal) {
+        $listStmt->bindValue($paramKey, $paramVal, PDO::PARAM_STR);
+    }
+    $listStmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
+    $listStmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+    $listStmt->execute();
+    $entries = $listStmt->fetchAll();
+
+    // Ambil daftar anggota kelompok untuk direktori node
+    $anggotaStmt = $pdo->prepare('SELECT route_id, nim, nama FROM anggota ORDER BY route_id ASC');
+    $anggotaStmt->execute();
+    $daftarAnggota = $anggotaStmt->fetchAll();
+
+} catch (Throwable $e) {
+    $dbError       = $e->getMessage();
+    $entries       = [];
+    $daftarAnggota = [];
+    $totalEntries  = 0;
+    $totalPages    = 1;
+    $filterRoute   = '';
+    $searchQuery   = '';
+}
+
+function build_page_url(
+    int $targetPage,
+    bool $isEmbed,
+    string $filterRoute,
+    string $searchQuery = '',
+    string $sortBy = 'tanggal',
+    string $sortDir = 'desc'
+): string {
+    $params = ['page' => $targetPage];
+    if ($filterRoute !== '') {
+        $params['route'] = $filterRoute;
+    }
+    if ($searchQuery !== '') {
+        $params['q'] = $searchQuery;
+    }
+    if ($sortBy !== 'tanggal' || $sortDir !== 'desc') {
+        $params['sort'] = $sortBy;
+        $params['dir']  = $sortDir;
+    }
+    if ($isEmbed) {
+        $params['embed'] = '1';
+    }
+    return 'index.php?' . http_build_query($params);
+}
+
+function highlight_match(string $text, string $query, bool $useNl2br = true): string
+{
+    if ($query === '') {
+        $escaped = htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
+        return $useNl2br ? nl2br($escaped) : $escaped;
+    }
+
+    $pattern = '/(' . preg_quote($query, '/') . ')/iu';
+    $parts = preg_split($pattern, $text, -1, PREG_SPLIT_DELIM_CAPTURE);
+    if ($parts === false) {
+        $escaped = htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
+        return $useNl2br ? nl2br($escaped) : $escaped;
+    }
+
+    $result = '';
+    foreach ($parts as $idx => $part) {
+        $escapedPart = htmlspecialchars($part, ENT_QUOTES, 'UTF-8');
+        if ($idx % 2 === 1) {
+            $result .= '<mark class="search-highlight">' . $escapedPart . '</mark>';
+        } else {
+            $result .= $escapedPart;
+        }
+    }
+
+    return $useNl2br ? nl2br($result) : $result;
+}
 ?>
 <!DOCTYPE html>
 <html lang="id" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aplikasi Bersama (Slot Terdistribusi) · Node <?= htmlspecialchars($servedRoute, ENT_QUOTES, 'UTF-8') ?></title>
-    <link rel="icon" type="image/png" href="../favicon.png">
-    
-    <!-- Fonts -->
+    <title>Guestbook Bersama // <?= htmlspecialchars(MEMBER_NAMA, ENT_QUOTES, 'UTF-8') ?></title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../styles/main.css">
-
-    <style>
-        :root {
-            --app-bg: #0c0d0e;
-            --app-surface: #141618;
-            --app-border: rgba(255, 255, 255, 0.08);
-            --app-accent: #3b82f6;
-            --app-accent-glow: rgba(59, 130, 246, 0.2);
-            --app-text: #f3f4f6;
-            --app-muted: #9ca3af;
-        }
-
-        body.app-body {
-            background-color: var(--app-bg);
-            color: var(--app-text);
-            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            margin: 0;
-            padding: <?= $isEmbed ? '18px' : '0' ?>;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            box-sizing: border-box;
-        }
-
-        .app-container {
-            width: 100%;
-            max-width: <?= $isEmbed ? '100%' : '880px' ?>;
-            margin: <?= $isEmbed ? '0' : '40px auto 60px' ?>;
-            padding: <?= $isEmbed ? '0' : '0 20px' ?>;
-            box-sizing: border-box;
-        }
-
-        .app-card {
-            background: var(--app-surface);
-            border: 1px solid var(--app-border);
-            border-radius: 14px;
-            padding: <?= $isEmbed ? '24px 20px' : '36px 32px' ?>;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.35);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .app-card::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 3px;
-            background: linear-gradient(90deg, #3b82f6, #10b981, #6366f1);
-        }
-
-        .badge-slot {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background: rgba(59, 130, 246, 0.12);
-            color: #60a5fa;
-            border: 1px solid rgba(59, 130, 246, 0.3);
-            border-radius: 999px;
-            padding: 5px 12px;
-            font-size: 12px;
-            font-weight: 600;
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
-            margin-bottom: 16px;
-        }
-
-        .badge-slot .dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background-color: #3b82f6;
-            box-shadow: 0 0 8px #3b82f6;
-            animation: pulse-dot 2s infinite ease-in-out;
-        }
-
-        @keyframes pulse-dot {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.4; transform: scale(0.85); }
-        }
-
-        h1.app-title {
-            font-size: clamp(20px, 3vw, 28px);
-            font-weight: 700;
-            margin: 0 0 10px;
-            color: #ffffff;
-            letter-spacing: -0.02em;
-        }
-
-        p.app-desc {
-            color: var(--app-muted);
-            font-size: 15px;
-            line-height: 1.6;
-            margin: 0 0 24px;
-        }
-
-        .app-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 14px;
-            margin: 24px 0;
-        }
-
-        .info-box {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            border-radius: 10px;
-            padding: 14px 16px;
-        }
-
-        .info-box .label {
-            font-size: 11px;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: #6b7280;
-            margin-bottom: 4px;
-        }
-
-        .info-box .value {
-            font-size: 14px;
-            font-weight: 600;
-            color: #e5e7eb;
-            font-family: 'JetBrains Mono', monospace;
-        }
-
-        .checklist {
-            background: rgba(16, 185, 129, 0.05);
-            border: 1px solid rgba(16, 185, 129, 0.2);
-            border-radius: 10px;
-            padding: 16px 20px;
-            margin-top: 24px;
-        }
-
-        .checklist h3 {
-            margin: 0 0 10px;
-            font-size: 14px;
-            color: #34d399;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .checklist ul {
-            margin: 0;
-            padding-left: 20px;
-            color: #d1d5db;
-            font-size: 13px;
-            line-height: 1.65;
-        }
-
-        .checklist li code {
-            background: rgba(255, 255, 255, 0.08);
-            padding: 2px 6px;
-            border-radius: 4px;
-            color: #93c5fd;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 12px;
-        }
-
-        .app-actions {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-top: 28px;
-            flex-wrap: wrap;
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 9px 18px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 600;
-            text-decoration: none;
-            transition: all 0.2s ease;
-            cursor: pointer;
-        }
-
-        .btn-primary {
-            background: #2563eb;
-            color: #ffffff;
-            border: 1px solid #3b82f6;
-        }
-        .btn-primary:hover {
-            background: #1d4ed8;
-            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
-        }
-
-        .btn-outline {
-            background: transparent;
-            color: #d1d5db;
-            border: 1px solid rgba(255, 255, 255, 0.15);
-        }
-        .btn-outline:hover {
-            background: rgba(255, 255, 255, 0.06);
-            color: #ffffff;
-        }
-
-        /* Banner identitas include */
-        .served-by-banner {
-            margin-bottom: 20px;
-        }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./assets/css/style.css">
 </head>
-<body class="app-body">
+<body class="<?= $isEmbed ? 'embed-body' : 'standalone-guestbook-body' ?>">
 
     <?php if (!$isEmbed): ?>
-        <!-- Banner Identitas Wajib (Halaman Mandiri) -->
-        <?php 
-        if (file_exists(__DIR__ . '/partials/served_by.php')) {
-            require_once __DIR__ . '/partials/served_by.php';
-        }
-        ?>
+        <?php require_once __DIR__ . '/partials/served_by.php'; ?>
+
+        <header class="site-header">
+            <div class="container header-inner">
+                <a href="../index.php" class="brand-logo" aria-label="Kembali ke Personal Page">
+                    <span class="brand-bracket">[</span><?= htmlspecialchars(mb_strtoupper($memberNickname), ENT_QUOTES, 'UTF-8') ?><span class="brand-accent">//</span><?= htmlspecialchars(MEMBER_ROUTE, ENT_QUOTES, 'UTF-8') ?><span class="brand-bracket">]</span>
+                </a>
+                <div class="header-actions">
+                    <button type="button" id="themeToggleBtn" class="btn btn-icon btn-sm" aria-label="Ganti tema gelap atau terang">
+                        <span class="theme-indicator-dot" aria-hidden="true"></span>
+                        <span id="themeLabel">STEALTH DARK</span>
+                    </button>
+                    <a href="../index.php" class="btn btn-outline btn-sm">&larr; Kembali ke Personal Page</a>
+                </div>
+            </div>
+        </header>
     <?php endif; ?>
 
-    <main class="app-container">
-        <section class="app-card">
-            <div class="badge-slot">
-                <span class="dot"></span>
-                <span>Slot Routing Aplikasi Bersama</span>
+    <main class="<?= $isEmbed ? 'embed-container' : 'container section-block' ?>">
+        <?php if (!$isEmbed): ?>
+            <div class="section-header">
+                <span class="section-tag">SHARED APPLICATION // PRA-UTS</span>
+                <h1 class="section-title">Guestbook Kelompok Terdistribusi</h1>
             </div>
+        <?php endif; ?>
 
-            <h1 class="app-title">Aplikasi Bersama Kelompok (Pra-UTS)</h1>
-            <p class="app-desc">
-                Direktori <code>app/</code> ini merupakan ruang kerja terisolasi untuk aplikasi bersama kelompok. Seluruh routing, tautan navigasi, dan frame embed dari <strong>Personal Page</strong> telah terkonfigurasi secara relatif menuju endpoint ini dan siap menerima implementasi aplikasi baru <em>from scratch</em>.
-            </p>
-
-            <div class="app-grid">
-                <div class="info-box">
-                    <div class="label">Node ID Pelayan</div>
-                    <div class="value"><?= htmlspecialchars($servedRoute, ENT_QUOTES, 'UTF-8') ?></div>
-                </div>
-                <div class="info-box">
-                    <div class="label">Nama Mahasiswa</div>
-                    <div class="value"><?= htmlspecialchars($servedNama, ENT_QUOTES, 'UTF-8') ?></div>
-                </div>
-                <div class="info-box">
-                    <div class="label">NIM Mahasiswa</div>
-                    <div class="value"><?= htmlspecialchars($servedNim, ENT_QUOTES, 'UTF-8') ?></div>
-                </div>
-                <div class="info-box">
-                    <div class="label">Database Bersama</div>
-                    <div class="value">kelompok_db</div>
-                </div>
+        <?php if ($dbError !== null): ?>
+            <div class="alert alert-danger" role="alert">
+                <div class="alert-title">Koneksi Database Belum Siap</div>
+                <p> Aplikasi tidak dapat terhubung ke database <code>kelompok_db</code>. Pastikan layanan MySQL/MariaDB di XAMPP sudah berjalan dan Anda telah mengimpor <code>app/sql/schema.sql</code>.</p>
+                <pre class="error-detail"><?= htmlspecialchars($dbError, ENT_QUOTES, 'UTF-8') ?></pre>
             </div>
+        <?php endif; ?>
 
-            <div class="checklist">
-                <h3>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,85.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z"></path></svg>
-                    Kesiapan Integrasi / Checklist Kelompok
-                </h3>
-                <ul>
-                    <li>Routing Personal Page ke <code>app/</code> dipertahankan (<code>./app/index.php</code>, <code>./app/index.php?embed=1</code>).</li>
-                    <li>Banner identitas wajib tersedia di <code>app/partials/served_by.php</code> dan terhubung dengan <code>identity.php</code>.</li>
-                    <li>Koneksi PDO modular siap pakai tersedia di <code>app/lib/db.php</code> membaca kredensial dari <code>config/db.php</code>.</li>
-                    <li>Template skema SQL basis data tersedia di <code>app/sql/schema.sql</code>.</li>
-                    <li>Ketika aplikasi bersama baru selesai dibuat, cukup letakkan file kode kelompok ke dalam folder <code>app/</code> ini.</li>
+        <?php if ($successMsg !== ''): ?>
+            <div class="alert alert-success" role="status">
+                <div class="alert-title">TRANSMISSION SUCCESS // 200 OK</div>
+                <p><?= $successMsg ?></p>
+            </div>
+        <?php endif; ?>
+
+        <?php if (!empty($errors)): ?>
+            <div class="alert alert-danger" role="alert">
+                <div class="alert-title">VALIDASI SERVER GAGAL</div>
+                <ul class="error-list">
+                    <?php foreach ($errors as $err): ?>
+                        <li><?= htmlspecialchars($err, ENT_QUOTES, 'UTF-8') ?></li>
+                    <?php endforeach; ?>
                 </ul>
             </div>
+        <?php endif; ?>
 
-            <?php if (!$isEmbed): ?>
-                <div class="app-actions">
-                    <a href="../" class="btn btn-primary">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"></path></svg>
-                        Kembali ke Personal Page
-                    </a>
-                    <a href="../cv.pdf" class="btn btn-outline" download="Glen David Hadiono - CV.pdf">Unduh CV Glen</a>
+        <div class="guestbook-grid">
+            <!-- Kolom Form Input -->
+            <section class="guestbook-form-card tech-card" aria-labelledby="form-heading">
+                <div class="card-top-bar">
+                    <span class="mono-label">FORM</span>
+                    <span class="badge-route">ORIGIN: <?= htmlspecialchars(MEMBER_ROUTE, ENT_QUOTES, 'UTF-8') ?></span>
                 </div>
-            <?php endif; ?>
-        </section>
+                <h2 id="form-heading" class="card-heading">Tulis Pesan Baru</h2>
+
+                <form id="guestbookForm" method="POST" action="index.php<?= $isEmbed ? '?embed=1' : '' ?>" novalidate>
+                    <div class="form-group">
+                        <label for="nama" class="form-label">Nama Lengkap / Panggilan <span class="req">*</span></label>
+                        <input
+                            type="text"
+                            id="nama"
+                            name="nama"
+                            class="form-control <?= isset($errors['nama']) ? 'is-invalid' : '' ?>"
+                            placeholder="Contoh: Glen David"
+                            maxlength="100"
+                            pattern="[a-zA-Z\s]+"
+                            title="Nama hanya boleh berupa huruf dan spasi (tanpa angka atau simbol)"
+                            required
+                            value="<?= htmlspecialchars($oldNama, ENT_QUOTES, 'UTF-8') ?>"
+                        >
+                        <div class="field-feedback" id="namaFeedback">
+                            <?= isset($errors['nama']) ? htmlspecialchars($errors['nama'], ENT_QUOTES, 'UTF-8') : '' ?>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="label-row">
+                            <label for="pesan" class="form-label">Pesan / Catatan <span class="req">*</span></label>
+                            <span id="charCounter" class="mono-counter">0 / 1000 kata</span>
+                        </div>
+                        <textarea
+                            id="pesan"
+                            name="pesan"
+                            rows="4"
+                            class="form-control <?= isset($errors['pesan']) ? 'is-invalid' : '' ?>"
+                            placeholder="Tuliskan pesan Anda di sini (minimal 5 karakter, maksimal 1000 kata)..."
+                            required
+                        ><?= htmlspecialchars($oldPesan, ENT_QUOTES, 'UTF-8') ?></textarea>
+                        <div class="field-feedback" id="pesanFeedback">
+                            <?= isset($errors['pesan']) ? htmlspecialchars($errors['pesan'], ENT_QUOTES, 'UTF-8') : '' ?>
+                        </div>
+                    </div>
+
+                    <div class="form-meta-box">
+                        <span class="mono-small">ROUTE_ID: <strong><?= htmlspecialchars(MEMBER_ROUTE, ENT_QUOTES, 'UTF-8') ?></strong></span>
+                        <span class="mono-small">HOST: <strong><?= htmlspecialchars(MEMBER_NAMA, ENT_QUOTES, 'UTF-8') ?></strong></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <span>Kirim Pesan ke Guestbook</span>
+                        <span class="btn-arrow">&rarr;</span>
+                    </button>
+                </form>
+
+                <?php if (!empty($daftarAnggota)): ?>
+                    <div class="node-directory">
+                        <h3 class="mono-label">REGISTERED GROUP NODES (m0 - m5)</h3>
+                        <ul class="node-list">
+                            <?php foreach ($daftarAnggota as $agt): ?>
+                                <?php
+                                $rId   = htmlspecialchars((string) $agt['route_id'], ENT_QUOTES, 'UTF-8');
+                                $rNama = htmlspecialchars((string) $agt['nama'], ENT_QUOTES, 'UTF-8');
+                                $rNim  = htmlspecialchars((string) $agt['nim'], ENT_QUOTES, 'UTF-8');
+                                $isCurrent = ($agt['route_id'] === MEMBER_ROUTE);
+                                ?>
+                                <li class="node-item <?= $isCurrent ? 'is-active-node' : '' ?>">
+                                    <span class="node-code"><?= $rId ?></span>
+                                    <span class="node-name"><?= $rNama ?></span>
+                                    <span class="node-nim"><?= $rNim ?></span>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                <?php endif; ?>
+            </section>
+
+            <!-- Kolom Daftar Entri & Paginasi -->
+            <section class="guestbook-feed-card tech-card" aria-labelledby="feed-heading">
+                <div class="card-top-bar">
+                    <span class="mono-label">FEED // SORT: <?= htmlspecialchars(strtoupper($sortOptions[$sortBy]['label']) . ' (' . $dirSql . ')', ENT_QUOTES, 'UTF-8') ?></span>
+                    <span class="mono-label">TOTAL: <?= $totalEntries ?> PESAN</span>
+                </div>
+
+                <div class="feed-header-row">
+                    <h2 id="feed-heading" class="card-heading">Daftar Entri Terbaru</h2>
+
+                    <!-- Filter Node -->
+                    <div class="route-filter-pills" role="group" aria-label="Filter berdasarkan route anggota">
+                        <a href="<?= htmlspecialchars(build_page_url(1, $isEmbed, '', $searchQuery, $sortBy, $sortDir), ENT_QUOTES, 'UTF-8') ?>"
+                           class="filter-pill <?= $filterRoute === '' ? 'active' : '' ?>">Semua</a>
+                        <?php foreach (['m0', 'm1', 'm2', 'm3', 'm4', 'm5'] as $rCode): ?>
+                            <a href="<?= htmlspecialchars(build_page_url(1, $isEmbed, $rCode, $searchQuery, $sortBy, $sortDir), ENT_QUOTES, 'UTF-8') ?>"
+                               class="filter-pill <?= $filterRoute === $rCode ? 'active' : '' ?>"><?= $rCode ?></a>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+
+                <!-- Formulir Pencarian Pesan / Nama -->
+                <form method="GET" action="index.php" class="guestbook-search-form" role="search">
+                    <?php if ($isEmbed): ?>
+                        <input type="hidden" name="embed" value="1">
+                    <?php endif; ?>
+                    <?php if ($filterRoute !== ''): ?>
+                        <input type="hidden" name="route" value="<?= htmlspecialchars($filterRoute, ENT_QUOTES, 'UTF-8') ?>">
+                    <?php endif; ?>
+                    <?php if ($sortBy !== 'tanggal' || $sortDir !== 'desc'): ?>
+                        <input type="hidden" name="sort" value="<?= htmlspecialchars($sortBy, ENT_QUOTES, 'UTF-8') ?>">
+                        <input type="hidden" name="dir" value="<?= htmlspecialchars($sortDir, ENT_QUOTES, 'UTF-8') ?>">
+                    <?php endif; ?>
+                    <div class="search-input-wrap">
+                        <input
+                            type="search"
+                            name="q"
+                            class="form-control search-input"
+                            placeholder="Cari berdasarkan nama pengirim atau kata kunci pesan..."
+                            value="<?= htmlspecialchars($searchQuery, ENT_QUOTES, 'UTF-8') ?>"
+                            aria-label="Cari nama atau keyword pesan"
+                        >
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm search-btn" aria-label="Lakukan pencarian">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 256 256"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"></path></svg>
+                        <span>Cari</span>
+                    </button>
+                    <?php if ($searchQuery !== ''): ?>
+                        <a href="<?= htmlspecialchars(build_page_url(1, $isEmbed, $filterRoute, '', $sortBy, $sortDir), ENT_QUOTES, 'UTF-8') ?>" class="btn btn-outline btn-sm search-reset-btn" title="Hapus pencarian">
+                            &times; Reset
+                        </a>
+                    <?php endif; ?>
+                </form>
+
+                <?php if ($searchQuery !== ''): ?>
+                    <div class="search-result-badge">
+                        <span>Pencarian: <strong>&ldquo;<?= htmlspecialchars($searchQuery, ENT_QUOTES, 'UTF-8') ?>&rdquo;</strong> &mdash; Ditemukan <?= $totalEntries ?> pesan</span>
+                    </div>
+                <?php endif; ?>
+                <!-- Fitur Pengurutan (Sort Berdasarkan ID, Nama, Tanggal, Waktu, Node + ASC/DESC) -->
+                <div class="sort-toolbar" role="region" aria-label="Pengurutan daftar pesan">
+                    <div class="sort-control-group">
+                        <span class="sort-label">SORT BY:</span>
+                        <div class="sort-pills" role="group" aria-label="Pilih kolom pengurutan">
+                            <?php foreach ($sortOptions as $sKey => $sMeta): ?>
+                                <a href="<?= htmlspecialchars(build_page_url(1, $isEmbed, $filterRoute, $searchQuery, $sKey, $sortDir), ENT_QUOTES, 'UTF-8') ?>"
+                                   class="filter-pill sort-pill <?= $sortBy === $sKey ? 'active' : '' ?>"
+                                   title="<?= htmlspecialchars($sMeta['title'], ENT_QUOTES, 'UTF-8') ?>">
+                                    <?= htmlspecialchars($sMeta['label'], ENT_QUOTES, 'UTF-8') ?>
+                                </a>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+
+                    <div class="sort-control-group">
+                        <span class="sort-label">ORDER:</span>
+                        <div class="sort-dir-pills" role="group" aria-label="Pilih arah urutan ASC atau DESC">
+                            <a href="<?= htmlspecialchars(build_page_url(1, $isEmbed, $filterRoute, $searchQuery, $sortBy, 'asc'), ENT_QUOTES, 'UTF-8') ?>"
+                               class="filter-pill sort-dir-pill <?= $sortDir === 'asc' ? 'active' : '' ?>"
+                               title="Urutan Menaik (Ascending)">
+                                ASC &uarr;
+                            </a>
+                            <a href="<?= htmlspecialchars(build_page_url(1, $isEmbed, $filterRoute, $searchQuery, $sortBy, 'desc'), ENT_QUOTES, 'UTF-8') ?>"
+                               class="filter-pill sort-dir-pill <?= $sortDir === 'desc' ? 'active' : '' ?>"
+                               title="Urutan Menurun (Descending)">
+                                DESC &darr;
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <?php if (empty($entries)): ?>
+                    <div class="empty-state">
+                        <p class="mono-label">NO_DATA_FOUND</p>
+                        <p>Belum ada pesan buku tamu untuk kriteria ini. Jadilah yang pertama menulis pesan!</p>
+                    </div>
+                <?php else: ?>
+                    <div class="entries-list">
+                        <?php foreach ($entries as $item): ?>
+                            <?php
+                            $eId          = (int) $item['id'];
+                            $eRoute       = htmlspecialchars((string) $item['route_id'], ENT_QUOTES, 'UTF-8');
+                            $eNama        = highlight_match((string) $item['nama'], $searchQuery, false);
+                            $ePesan       = highlight_match((string) $item['pesan'], $searchQuery, true);
+                            $eTime        = htmlspecialchars((string) $item['created_at'], ENT_QUOTES, 'UTF-8');
+                            $eAnggotaNama = !empty($item['anggota_nama'])
+                                ? htmlspecialchars((string) $item['anggota_nama'], ENT_QUOTES, 'UTF-8')
+                                : 'Node ' . $eRoute;
+                            ?>
+                            <article class="entry-item">
+                                <div class="entry-header">
+                                    <div class="entry-author-wrap">
+                                        <span class="entry-avatar" aria-hidden="true"><?= htmlspecialchars(mb_strtoupper(mb_substr((string) $item['nama'], 0, 1)), ENT_QUOTES, 'UTF-8') ?></span>
+                                        <div>
+                                            <h3 class="entry-author"><?= $eNama ?></h3>
+                                            <span class="entry-via">via Node <strong><?= $eRoute ?></strong> (<?= $eAnggotaNama ?>)</span>
+                                        </div>
+                                    </div>
+                                    <div class="entry-meta">
+                                        <span class="entry-id">#<?= $eId ?></span>
+                                        <time class="entry-time" datetime="<?= $eTime ?>"><?= $eTime ?></time>
+                                    </div>
+                                </div>
+                                <div class="entry-body">
+                                    <?= $ePesan ?>
+                                </div>
+                            </article>
+                        <?php endforeach; ?>
+                    </div>
+
+                    <!-- Navigasi Paginasi (5 Pesan per Halaman) -->
+                    <nav class="pagination-bar" aria-label="Paginasi Guestbook">
+                        <div class="pagination-info mono-small">
+                            Halaman <strong><?= $page ?></strong> dari <strong><?= $totalPages ?></strong> (<?= $perPage ?> entri/hal)
+                        </div>
+                        <div class="pagination-controls">
+                            <?php if ($page > 1): ?>
+                                <a class="page-btn" href="<?= htmlspecialchars(build_page_url($page - 1, $isEmbed, $filterRoute, $searchQuery, $sortBy, $sortDir), ENT_QUOTES, 'UTF-8') ?>">&laquo; Prev</a>
+                            <?php else: ?>
+                                <span class="page-btn is-disabled" aria-disabled="true">&laquo; Prev</span>
+                            <?php endif; ?>
+
+                            <?php for ($i = 1; $i <= $totalPages; $i++): ?>
+                                <a class="page-btn <?= $i === $page ? 'is-current' : '' ?>"
+                                   href="<?= htmlspecialchars(build_page_url($i, $isEmbed, $filterRoute, $searchQuery, $sortBy, $sortDir), ENT_QUOTES, 'UTF-8') ?>">
+                                    <?= $i ?>
+                                </a>
+                            <?php endfor; ?>
+
+                            <?php if ($page < $totalPages): ?>
+                                <a class="page-btn" href="<?= htmlspecialchars(build_page_url($page + 1, $isEmbed, $filterRoute, $searchQuery, $sortBy, $sortDir), ENT_QUOTES, 'UTF-8') ?>">Next &raquo;</a>
+                            <?php else: ?>
+                                <span class="page-btn is-disabled" aria-disabled="true">Next &raquo;</span>
+                            <?php endif; ?>
+                        </div>
+                    </nav>
+                <?php endif; ?>
+            </section>
+        </div>
     </main>
 
+    <?php if (!$isEmbed): ?>
+        <footer class="site-footer">
+            <div class="container footer-inner">
+                <p class="mono-small">&copy; <?= date('Y') ?> <?= htmlspecialchars(MEMBER_NAMA, ENT_QUOTES, 'UTF-8') ?> (<?= htmlspecialchars(MEMBER_NIM, ENT_QUOTES, 'UTF-8') ?>) &mdash; IF-48-05 Telkom University.</p>
+                <p class="mono-small">MODUL:GUESTBOOK_PDO_V1 // ROUTE:<?= htmlspecialchars(MEMBER_ROUTE, ENT_QUOTES, 'UTF-8') ?></p>
+            </div>
+        </footer>
+    <?php endif; ?>
+
+    <script src="./assets/js/main.js"></script>
 </body>
 </html>
-
